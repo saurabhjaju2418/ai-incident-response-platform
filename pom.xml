@@ -9,7 +9,7 @@
   </parent>
   <groupId>dev.saurabh.beacon</groupId>
   <artifactId>beacon-incident-api</artifactId>
-  <version>0.4.0</version>
+  <version>1.0.0</version>
   <name>Beacon — AI Incident Response</name>
   <properties>
     <java.version>25</java.version>
@@ -34,6 +34,10 @@
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-oauth2-resource-server</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
+    <!-- Phase 4 observability: Prometheus registry + OpenTelemetry tracing/OTLP (Boot 4.2 starter).
+         OTLP export stays off until OTEL_EXPORTER_OTLP_ENDPOINT is set; see README. -->
+    <dependency><groupId>io.micrometer</groupId><artifactId>micrometer-registry-prometheus</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-opentelemetry</artifactId></dependency>
     <dependency><groupId>org.springdoc</groupId><artifactId>springdoc-openapi-starter-webmvc-ui</artifactId><version>${springdoc.version}</version></dependency>
     <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-starter-model-openai</artifactId></dependency>
     <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-starter-mcp-server-webmvc</artifactId></dependency>

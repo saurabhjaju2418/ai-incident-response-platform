@@ -1,6 +1,7 @@
 package dev.saurabh.beacon.mcp;
 import dev.saurabh.beacon.api.Dtos.*;
 import dev.saurabh.beacon.domain.AuditLog;
+import dev.saurabh.beacon.observability.BeaconMetrics;
 import dev.saurabh.beacon.repo.AuditLogRepository;
 import dev.saurabh.beacon.service.IncidentService;
 import dev.saurabh.beacon.service.RunbookService;
@@ -36,13 +37,14 @@ public class BeaconMcpTools {
     private final TriageService triage;
     private final RunbookService runbooks;
     private final AuditLogRepository audit;
+    private final BeaconMetrics metrics;
     private final Map<String, long[]> windows = new ConcurrentHashMap<>();
     private final Map<String, AtomicInteger> counts = new ConcurrentHashMap<>();
 
     public BeaconMcpTools(IncidentService incidents, TriageService triage,
-                          RunbookService runbooks, AuditLogRepository audit) {
+                          RunbookService runbooks, AuditLogRepository audit, BeaconMetrics metrics) {
         this.incidents = incidents; this.triage = triage;
-        this.runbooks = runbooks; this.audit = audit;
+        this.runbooks = runbooks; this.audit = audit; this.metrics = metrics;
     }
 
     // ---------- read-only tools (VIEWER+) ----------
@@ -159,6 +161,7 @@ public class BeaconMcpTools {
             throw new AccessDeniedException("MCP tool '" + tool + "' requires role " + String.join(" or ", anyRole));
         }
         rateLimit(auth.getName(), tool);
+        metrics.mcpToolCall(tool);
         audit.save(new AuditLog(incidentId, auth.getName(), "MCP_TOOL_CALL",
             tool + " via MCP by " + auth.getName() + " " + roles, Instant.now()));
         return auth.getName();

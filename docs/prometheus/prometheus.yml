@@ -1,0 +1,16 @@
+# Beacon local Prometheus scrape config (Phase 4).
+# Used by: docker compose --profile observability up
+# /actuator/prometheus is ADMIN-only, so Prometheus scrapes with HTTP Basic.
+# The credentials below are the documented local demo login only — if you
+# change BEACON_ADMIN_PASSWORD, change basic_auth here too. Never put a real
+# production password in this file; use Prometheus' password_file / secrets.
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: beacon-api
+    metrics_path: /actuator/prometheus
+    basic_auth:
+      username: admin
+      password: demo-admin
+    static_configs:
+      - targets: ["api:8080"]

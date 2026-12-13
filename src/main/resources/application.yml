@@ -36,7 +36,7 @@ spring:
         # The starter adds no auth of its own; SecurityConfig requires
         # authentication on /mcp and BeaconMcpTools enforces per-tool roles.
         name: beacon-incident-mcp
-        version: 0.4.0
+        version: 1.0.0
         protocol: STREAMABLE
         type: SYNC
 beacon:
@@ -58,6 +58,31 @@ management:
     health:
       probes:
         enabled: true
+      show-details: never
+  metrics:
+    tags:
+      application: beacon-incident-api
+  # Phase 4 tracing (Spring Boot 4.2 OpenTelemetry starter). No endpoint is
+  # configured here, so nothing is exported by default (no-op). To export
+  # traces, set OTEL_EXPORTER_OTLP_ENDPOINT (base URL, e.g.
+  # http://localhost:4318) in the environment; Boot maps it to
+  # management.opentelemetry.otlp.endpoint and appends /v1/traces.
+  tracing:
+    sampling:
+      probability: ${BEACON_TRACING_SAMPLE_RATE:1.0}
+  otlp:
+    metrics:
+      export:
+        # OTLP metrics push is opt-in so a zero-config boot never spams a
+        # missing collector. Set BEACON_OTLP_METRICS_ENABLED=true together
+        # with OTEL_EXPORTER_OTLP_ENDPOINT to enable it.
+        enabled: ${BEACON_OTLP_METRICS_ENABLED:false}
+logging:
+  pattern:
+    # correlationId comes from CorrelationIdFilter (X-Correlation-Id header).
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
+  # Structured JSON logs (option): set LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs
+  # (or logstash / gelf) in the environment. Unset = human-readable text above.
 server:
   port: ${PORT:8080}
 springdoc:

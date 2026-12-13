@@ -13,6 +13,8 @@ export interface Triage { id:string; incidentId:string; summary:string; probable
   suggestedSeverity:Severity; suggestedActions:string[]; citations:Citation[]; provider:string;
   createdAt:string; createdBy?:string }
 export interface AiStatus { providerConfigured:boolean; provider:string; embeddingMode:string }
+export interface ObservabilitySummary { version:string; providerConfigured:boolean; provider:string;
+  embeddingMode:string; counters:Record<string,number> }
 let credentials = sessionStorage.getItem('beacon-auth') ?? '';
 export function setCredentials(user:string, pass:string){
   credentials = btoa(`${user}:${pass}`); sessionStorage.setItem('beacon-auth', credentials);
@@ -37,6 +39,7 @@ export const api = {
   triageHistory: (id:string) => req<Triage[]>(`/api/incidents/${id}/triage`),
   runbookSearch: (q:string) => req<Citation[]>(`/api/runbooks/search?q=${encodeURIComponent(q)}&limit=5`),
   aiStatus: () => req<AiStatus>('/api/ai/status'),
+  observability: () => req<ObservabilitySummary>('/api/observability/summary'),
   ingestDemo: () => req<Incident>('/api/alerts',{method:'POST',body:JSON.stringify({
     title:'Demo alert from console', source:'console', summary:'Sent from the Beacon ops console demo button.',
     severity:'MEDIUM', occurredAt:new Date().toISOString(), externalId:`console-${Date.now()}`})}),

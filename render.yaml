@@ -24,6 +24,10 @@ services:
       # Change these in the Render dashboard for any non-demo use.
       - key: OPENAI_API_KEY
         sync: false  # optional Phase 2: set to enable real Spring AI triage; unset = labelled local fallback
+      # Phase 4 observability (optional): set OTEL_EXPORTER_OTLP_ENDPOINT to an
+      # OTLP collector base URL to export traces; unset = no export (no-op).
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
       - key: BEACON_MCP_TOKEN
         generateValue: true  # Phase 3: bearer token for MCP clients at /mcp (RESPONDER service account, never approve)
       - key: BEACON_ADMIN_PASSWORD

@@ -63,12 +63,21 @@ public class SecurityConfig {
     private HttpSecurity base(HttpSecurity http) throws Exception {
         return http
             .csrf(c -> c.disable())
+            // Phase 4 hardening headers (API + Swagger UI; console is served by Netlify).
+            .headers(h -> h
+                .frameOptions(f -> f.deny())
+                .contentTypeOptions(c -> {})
+                .referrerPolicy(r -> r.policy(
+                    org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
+                .permissionsPolicy(p -> p.policy("camera=(), microphone=(), geolocation=()")))
             .cors(c -> c.configurationSource(corsSource()))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .addFilterBefore(webhookFilter(), UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(mcpTokenFilter(), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/actuator/health","/actuator/info","/swagger-ui/**","/swagger-ui.html","/v3/api-docs/**").permitAll()
+                // Phase 4: full metrics scrape is ADMIN-only; health/info stay public.
+                .requestMatchers("/actuator/prometheus","/actuator/metrics","/actuator/metrics/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST,"/api/alerts").hasAnyRole("RESPONDER","ADMIN","WEBHOOK")
                 .requestMatchers(HttpMethod.POST,"/api/proposals/*/review").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH,"/api/incidents/*/status").hasAnyRole("RESPONDER","ADMIN")
@@ -123,9 +132,9 @@ public class SecurityConfig {
         CorsConfiguration cfg=new CorsConfiguration();
         cfg.setAllowedOrigins(Arrays.stream(corsOrigins.split(",")).map(String::trim).filter(s->!s.isBlank()).toList());
         cfg.setAllowedMethods(List.of("GET","POST","PATCH","DELETE","OPTIONS"));
-        cfg.setAllowedHeaders(List.of("Authorization","Content-Type","X-Webhook-Token",
+        cfg.setAllowedHeaders(List.of("Authorization","Content-Type","X-Webhook-Token","X-Correlation-Id",
             "Mcp-Session-Id","MCP-Protocol-Version","Last-Event-Id"));
-        cfg.setExposedHeaders(List.of("Mcp-Session-Id"));
+        cfg.setExposedHeaders(List.of("Mcp-Session-Id","X-Correlation-Id"));
         cfg.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource src=new UrlBasedCorsConfigurationSource();
         src.registerCorsConfiguration("/**",cfg);

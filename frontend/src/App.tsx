@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, SAMPLE, setCredentials, currentUser, API_BASE,
-  type Incident, type IncidentDetail, type IncidentStatus, type Triage, type Citation, type AiStatus } from './api';
+  type Incident, type IncidentDetail, type IncidentStatus, type Triage, type Citation, type AiStatus, type ObservabilitySummary } from './api';
 
 const sevColor: Record<string,string> = { CRITICAL:'bg-red-600', HIGH:'bg-orange-500', MEDIUM:'bg-yellow-500 text-black', LOW:'bg-sky-600' };
 const DEMO_USERS = [
@@ -18,13 +18,15 @@ export default function App(){
   const [triage,setTriage] = useState<Triage|null>(null);
   const [aiStatus,setAiStatus] = useState<AiStatus|null>(null);
   const [rbQuery,setRbQuery] = useState(''); const [rbHits,setRbHits] = useState<Citation[]>([]);
+  const [obs,setObs] = useState<ObservabilitySummary|null>(null);
 
   async function load(){
     try { setIncidents(await api.list()); setSampleMode(false); setError(''); }
     catch(e){ setIncidents(SAMPLE); setSampleMode(true);
       setError(`Backend unreachable at ${API_BASE} — showing labelled sample data. On Render's free tier the first request can take 30–60s while the service wakes; press Refresh. (${String(e).slice(0,120)})`); }
   }
-  useEffect(()=>{ if(user){ load(); api.aiStatus().then(setAiStatus).catch(()=>{}); } },[user]);
+  useEffect(()=>{ if(user){ load(); api.aiStatus().then(setAiStatus).catch(()=>{});
+    api.observability().then(setObs).catch(()=>{}); } },[user]);
   async function open(id:string){
     if(sampleMode){ setDetail(null); return; }
     try { setDetail(await api.detail(id));
@@ -84,7 +86,8 @@ export default function App(){
         <div><h1 className="text-3xl font-bold">🔦 Beacon — Incident Ops</h1>
         <p className="text-slate-400">Signed in as <b>{user}</b> · API: {API_BASE}</p></div>
         <div className="flex gap-2">
-          <button className="bg-slate-800 border border-slate-600 rounded-lg px-4 py-2" onClick={load}>Refresh</button>
+          <button className="bg-slate-800 border border-slate-600 rounded-lg px-4 py-2"
+            onClick={()=>{ load(); api.observability().then(setObs).catch(()=>{}); }}>Refresh</button>
           <button className="bg-amber-500 text-black font-semibold rounded-lg px-4 py-2"
             onClick={()=>act(()=>api.ingestDemo())}>Send demo alert</button>
         </div>
@@ -163,6 +166,22 @@ export default function App(){
             </ul>
           </>}
         </div>
+      </section>
+      <section className="bg-slate-900 border border-slate-700 rounded-xl p-5 mt-6">
+        <h2 className="text-xl font-bold">Status &amp; observability (v1.0)</h2>
+        {obs ? <>
+          <p className="text-slate-400 text-sm mt-1">
+            Beacon v{obs.version} · AI provider: <b>{obs.provider}</b> · embeddings: {obs.embeddingMode}.
+            Full Prometheus metrics at <code className="text-amber-300">{API_BASE}/actuator/prometheus</code> (ADMIN-only);
+            health is public. Grafana dashboard ships in the repo (<code>docs/grafana/</code>) for local use — not hosted here.
+          </p>
+          <ul className="grid sm:grid-cols-3 gap-2 mt-3 text-sm">
+            {Object.entries(obs.counters).map(([k,v])=>(
+              <li key={k} className="bg-slate-800 rounded-lg p-3">
+                <div className="text-2xl font-bold">{v}</div>
+                <code className="text-slate-400 text-xs">{k}</code></li>))}
+          </ul>
+        </> : <p className="text-slate-400 text-sm mt-1">Metrics summary unavailable (backend waking up?) — press Refresh.</p>}
       </section>
       <section className="bg-slate-900 border border-slate-700 rounded-xl p-5 mt-6">
         <h2 className="text-xl font-bold">Runbook search (RAG corpus)</h2>

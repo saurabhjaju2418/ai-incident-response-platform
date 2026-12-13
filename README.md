@@ -8,7 +8,7 @@
 
 Java 25 · Spring Boot 4.2 · Spring AI 2.1 · PostgreSQL · React 19 · Netlify + Render
 
-**Status: ✅ Phase 1 + Phase 2 + Phase 3 shipped and live — Phase 4 (v1.0) not started** (see [ROADMAP.md](ROADMAP.md)). Phase 2 adds Spring AI triage with runbook RAG citations behind human approval. Phase 3 adds an authenticated MCP server (Streamable HTTP at `/mcp`) exposing incident tools to AI agents behind the same human gate. With no AI provider key configured, triage runs a deterministic local fallback and labels itself honestly — it never fakes LLM output.
+**Status: ✅ v1.0.0 — all 4 phases shipped and live** (see [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md)). Phase 2 adds Spring AI triage with runbook RAG citations behind human approval. Phase 3 adds an authenticated MCP server (Streamable HTTP at `/mcp`) exposing incident tools to AI agents behind the same human gate. Phase 4 adds observability (Prometheus metrics, OpenTelemetry tracing wiring, correlation IDs), an alert-storm demo, and hardening. With no AI provider key configured, triage runs a deterministic local fallback and labels itself honestly — it never fakes LLM output.
 
 **🚀 Live demo:** [beacon-incident-console.netlify.app](https://beacon-incident-console.netlify.app) — sign in with `admin` / `demo-admin`. Backend: [beacon-api-2vo2.onrender.com](https://beacon-api-2vo2.onrender.com) (Render free tier; first request can take ~50 seconds while it wakes).
 
@@ -16,14 +16,15 @@ Java 25 · Spring Boot 4.2 · Spring AI 2.1 · PostgreSQL · React 19 · Netlify
 
 Beacon accepts alert events, correlates repeats into incidents, keeps an evidence timeline, and records response proposals behind a human approval step. **Approval is recorded, never auto-executed.**
 
-## What's built (Phase 1 + Phase 2 + Phase 3)
+## What's built (v1.0.0 — Phases 1–4)
 
 - **Alert ingestion webhook** — `POST /api/alerts`, validation, fingerprint correlation (normalized source+title), severity elevation, reopening resolved incidents, idempotent retries via `externalId`, optional `X-Webhook-Token` auth
 - **Incident API** — list, detail with evidence timeline + proposals + audit log, status changes, OpenAPI/Swagger UI at `/swagger-ui.html`
 - **Auth + RBAC** — roles `ADMIN` / `RESPONDER` / `VIEWER`. Demo profile: HTTP Basic seeded users (below). `oidc` profile: OAuth2/JWT resource server (`BEACON_OIDC_ISSUER`, roles from the `roles` claim). Only ADMIN can approve/reject proposals
 - **Audit log** — append-only record of incident opened, alerts correlated, status changes, proposal created/approved/rejected, with actor
 - **React ops console** (`frontend/`) — sign in by role, incident list/detail, evidence timeline, propose + approve/reject, audit view, labelled sample-data fallback if the backend is unreachable
-- **Tests** — 13 JUnit + MockMvc integration tests on H2 test profile, passing locally on Java 25 (auth, RBAC, correlation, idempotency, proposal review, audit, fallback triage, citation ranking, triage RBAC, MCP auth/tools/gated writes). Testcontainers/PostgreSQL integration tests are a later hardening step
+- **Tests** — 16 JUnit + MockMvc integration tests on H2 test profile, passing locally on Java 25 (auth, RBAC, correlation, idempotency, proposal review, audit, fallback triage, citation ranking, triage RBAC, MCP auth/tools/gated writes, metrics security/counters, correlation ID + security headers). Testcontainers/PostgreSQL integration tests are a later hardening step
+- **Observability (Phase 4)** — Micrometer business counters (alerts ingested by outcome, incidents created, triage runs, MCP tool calls, proposals created/reviewed) at `/actuator/prometheus` (**ADMIN-only**; `/actuator/health` stays public), console status panel via `GET /api/observability/summary`, `X-Correlation-Id` on every response + in logs, optional structured JSON logs, OpenTelemetry tracing wiring (export off until `OTEL_EXPORTER_OTLP_ENDPOINT` is set — see below), Grafana dashboard + Prometheus scrape config in `docs/` for local use (not hosted on the live demo)
 - **AI triage (Phase 2)** — `POST /api/incidents/{id}/triage` (RESPONDER/ADMIN) returns summary, probable cause, suggested severity and suggested actions with runbook citations; suggested actions become PENDING proposals for ADMIN approve/reject and are audit-logged. `GET /api/incidents/{id}/triage` is triage history (VIEWER read-only)
 - **Runbook RAG (Phase 2)** — 6 seeded original runbooks chunked by section, embedded and searched by cosine similarity (`GET /api/runbooks/search?q=...`, `GET /api/runbooks`). Embeddings are stored as JSON in PostgreSQL (documented fallback vector store — no pgvector extension needed on free-tier Postgres; cosine computed in-app over the small corpus)
 - **Spring AI 2.1** (pairs with Spring Boot 4.2) — set `OPENAI_API_KEY` to activate real provider chat (`OPENAI_CHAT_MODEL`, default `gpt-5-mini`) and embeddings (`OPENAI_EMBEDDING_MODEL`, default `text-embedding-3-small`). Without a key: deterministic local rule engine + hashed-TF embeddings, labelled `local fallback (no AI provider configured)` in API and console. `GET /api/ai/status` reports which mode is live
@@ -71,6 +72,41 @@ client's secret store and in Render env, never commit it):
 
 Clients that support Basic auth can instead use the demo users above. The ops
 console also shows this endpoint, tool list and config example.
+
+## Observability (Phase 4)
+
+- **Metrics:** `GET /actuator/prometheus` requires ADMIN (demo: `admin` /
+  `demo-admin`). Business counters: `beacon_alerts_ingested_total{outcome}`,
+  `beacon_incidents_created_total`, `beacon_triage_runs_total{provider}`,
+  `beacon_mcp_tool_calls_total{tool}`, `beacon_proposals_created_total{source}`,
+  `beacon_proposals_reviewed_total{decision}`, plus standard JVM/HTTP metrics.
+  `/actuator/health` and `/actuator/info` stay public; health details are never shown.
+- **Console panel:** signed-in console shows version, honest AI mode and live
+  counter totals from `GET /api/observability/summary` (VIEWER+; no secrets).
+- **Correlation ID:** every response carries `X-Correlation-Id`. Send your own
+  (letters/digits/`._-`, max 64) and it is echoed and included in log lines.
+- **Structured JSON logs (option):** set `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs`
+  (or `logstash` / `gelf`). Unset = human-readable text with correlation ID.
+- **Tracing:** Spring Boot 4.2 OpenTelemetry starter is wired, but **nothing is
+  exported by default**. Set `OTEL_EXPORTER_OTLP_ENDPOINT` (base URL, e.g.
+  `http://localhost:4318`) to export traces; sampling via
+  `BEACON_TRACING_SAMPLE_RATE` (default `1.0`). OTLP metrics push is separately
+  opt-in with `BEACON_OTLP_METRICS_ENABLED=true`.
+- **Local Prometheus + Grafana (not hosted live):**
+
+  ```bash
+  docker compose --profile observability up --build
+  # Prometheus http://localhost:9090 · Grafana http://localhost:3001 (admin/admin)
+  # Dashboard "Beacon — AI Incident Response" is auto-provisioned from docs/grafana/
+  ```
+
+  Prometheus scrapes with the documented demo admin login
+  (`docs/prometheus/prometheus.yml`) — change it together with
+  `BEACON_ADMIN_PASSWORD` for any non-demo use.
+- **Alert-storm demo:** `bash scripts/alert-storm.sh 25` (local by default;
+  non-local targets need `CONFIRM_LIVE=1`) fires 25 copies of one alert and
+  shows them correlate into one incident. k6 version:
+  `k6 run scripts/alert-storm.k6.js`. Full walkthrough: [docs/DEMO.md](docs/DEMO.md).
 
 ## Run everything (one command)
 
@@ -136,20 +172,32 @@ Netlify hosts only the React frontend; it cannot run the Java backend. The backe
 | `VITE_API_BASE_URL` (frontend, build-time) | Backend URL the console calls |
 | `OPENAI_API_KEY` (optional) | Enables real Spring AI triage + provider embeddings. Unset = labelled local fallback |
 | `OPENAI_CHAT_MODEL` / `OPENAI_EMBEDDING_MODEL` (optional) | Provider model names (defaults `gpt-5-mini` / `text-embedding-3-small`) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` (optional) | Enables OpenTelemetry trace export to that OTLP base URL. Unset = no export (no-op) |
+| `BEACON_TRACING_SAMPLE_RATE` (optional) | Trace sampling probability, default `1.0` |
+| `BEACON_OTLP_METRICS_ENABLED` (optional) | `true` also pushes metrics via OTLP (needs the endpoint above). Default `false` |
+| `LOGGING_STRUCTURED_FORMAT_CONSOLE` (optional) | `ecs` / `logstash` / `gelf` for structured JSON logs. Unset = text logs with correlation ID |
 | `BEACON_MCP_TOKEN` (optional) | Bearer service token for MCP clients at `/mcp` (RESPONDER service account: read + propose, never approve). Unset = Basic/OIDC auth only |
 
 ## Architecture
 
-```text
-Alert source ──webhook──▶ Spring Boot API ──▶ PostgreSQL (Flyway)
-                              │  correlation · evidence · proposals · audit
-React console (Netlify) ──────┘  RBAC: VIEWER < RESPONDER < ADMIN (approve)
-Backend + DB on Render (Docker) · OpenAPI at /swagger-ui.html
+```mermaid
+flowchart LR
+  A[Alert source] -->|webhook + token| API[Spring Boot API<br/>Java 25 · Boot 4.2]
+  C[React console<br/>Netlify] -->|Basic / OIDC JWT| API
+  M[MCP client / AI agent] -->|Streamable HTTP /mcp<br/>auth + gated writes| API
+  API --> DB[(PostgreSQL<br/>Flyway)]
+  API -->|triage: Spring AI or<br/>labelled local fallback| AI[AI provider<br/>only if OPENAI_API_KEY set]
+  API -->|/actuator/prometheus<br/>ADMIN-only| P[Prometheus] --> G[Grafana<br/>local profile only]
+  API -.->|OTLP traces, only if<br/>OTEL_EXPORTER_OTLP_ENDPOINT set| O[OTel collector]
 ```
+
+RBAC: VIEWER < RESPONDER < ADMIN (approve). Approval records the human
+decision only — nothing auto-executes. Backend + DB on Render (Docker);
+OpenAPI at `/swagger-ui.html`.
 
 ## Boundaries
 
-No Kafka, no runbook execution — approval is a recorded human decision only, and AI suggestions never auto-execute. The live demo currently runs the labelled local fallback until an `OPENAI_API_KEY` is set on Render. See [ROADMAP.md](ROADMAP.md) for the phased plan and honest status.
+No Kafka, no runbook execution — approval is a recorded human decision only, and AI suggestions never auto-execute. The live demo currently runs the labelled local fallback until an `OPENAI_API_KEY` is set on Render; Grafana/Prometheus are local-profile only (not hosted), tracing exports nothing until an OTLP endpoint is configured, and Render's free tier sleeps after inactivity (first request ~50s). Demo passwords are public by design — change them for any non-demo use. See [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

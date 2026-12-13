@@ -22,4 +22,25 @@ services:
     build: { context: ./frontend, args: { VITE_API_BASE_URL: http://localhost:8080 } }
     ports: ["3000:80"]
     depends_on: [api]
+  # Phase 4 local observability (opt-in): docker compose --profile observability up
+  # Prometheus scrapes the API's ADMIN-only /actuator/prometheus with the demo
+  # admin login (docs/prometheus/prometheus.yml) — change both together for
+  # any non-demo use. Grafana is pre-provisioned with that datasource and the
+  # Beacon dashboard (docs/grafana/). Local demo only; not hosted live.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: ["observability"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes: ["./docs/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+    depends_on: [api]
+  grafana:
+    image: grafana/grafana:12.2.0
+    profiles: ["observability"]
+    environment: { GF_SECURITY_ADMIN_USER: admin, GF_SECURITY_ADMIN_PASSWORD: admin }
+    volumes:
+      - "./docs/grafana/provisioning:/etc/grafana/provisioning:ro"
+      - "./docs/grafana/beacon-dashboard.json:/etc/grafana/dashboards/beacon-dashboard.json:ro"
+    ports: ["3001:3000"]
+    depends_on: [prometheus]
 volumes: { beacon-data: {} }

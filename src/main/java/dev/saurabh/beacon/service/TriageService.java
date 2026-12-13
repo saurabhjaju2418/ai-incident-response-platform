@@ -1,5 +1,6 @@
 package dev.saurabh.beacon.service;
 import dev.saurabh.beacon.domain.*;
+import dev.saurabh.beacon.observability.BeaconMetrics;
 import dev.saurabh.beacon.repo.*;
 import dev.saurabh.beacon.service.RunbookService.Citation;
 import jakarta.persistence.EntityNotFoundException;
@@ -29,16 +30,17 @@ public class TriageService {
     private final TriageResultRepository triage;
     private final RunbookService runbooks;
     private final ObjectProvider<ChatClient.Builder> chatClientBuilder;
+    private final BeaconMetrics metrics;
     private final boolean providerConfigured;
     private final String chatModel;
     public TriageService(IncidentRepository incidents,EvidenceRepository evidence,
                          ActionProposalRepository proposals,AuditLogRepository audit,
                          TriageResultRepository triage,RunbookService runbooks,
-                         ObjectProvider<ChatClient.Builder> chatClientBuilder,
+                         ObjectProvider<ChatClient.Builder> chatClientBuilder,BeaconMetrics metrics,
                          @Value("${OPENAI_API_KEY:}") String apiKey,
                          @Value("${OPENAI_CHAT_MODEL:gpt-5-mini}") String chatModel){
         this.incidents=incidents; this.evidence=evidence; this.proposals=proposals; this.audit=audit;
-        this.triage=triage; this.runbooks=runbooks; this.chatClientBuilder=chatClientBuilder;
+        this.triage=triage; this.runbooks=runbooks; this.chatClientBuilder=chatClientBuilder; this.metrics=metrics;
         this.providerConfigured = apiKey!=null && !apiKey.isBlank();
         this.chatModel=chatModel;
     }
@@ -69,6 +71,8 @@ public class TriageService {
         }
         audit.save(new AuditLog(incidentId,actor,"TRIAGE_CREATED",
             "Triage via "+provider+": "+draft.actions().size()+" suggested action(s) proposed for approval",now));
+        metrics.triageRun(provider.startsWith("spring-ai")?"provider":"local-fallback");
+        draft.actions().forEach(a -> metrics.proposalCreated("triage"));
         return result;
     }
     @Transactional(readOnly=true)

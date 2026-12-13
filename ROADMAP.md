@@ -1,9 +1,9 @@
 # Roadmap — Beacon — AI Incident Response
 
-**Status: ✅ Phase 1 + Phase 2 + Phase 3 shipped and deployed live — Phase 4 not started (Raw MVP → v1.0)** · Build order and phases below. One project at a time; this repo is built after the previous project ships v1.0, in portfolio order.
+**Status: ✅ v1.0.0 — all 4 phases shipped and deployed live (Raw MVP → v1.0)** · Build order and phases below. One project at a time; this repo is built after the previous project ships v1.0, in portfolio order.
 
 ## Where it is today (honest)
-Phase 1 shipped: Java 25 / Spring Boot 4.2, auth+RBAC, audit log, alert correlation, evidence timeline, human-reviewed proposals, React ops console. **Deployed live 2026-12-13:** frontend https://beacon-incident-console.netlify.app (Netlify), backend https://beacon-api-2vo2.onrender.com (Render free tier, health UP, CORS verified; demo login `admin` / `demo-admin`; first request can take ~50s while the free tier wakes). Phase 2 shipped: Spring AI 2.1 triage + runbook RAG with citations behind human approval; live demo runs the honestly-labelled local fallback until `OPENAI_API_KEY` is set. Phase 3 shipped: authenticated MCP server (Spring AI 2.1, Streamable HTTP at `/mcp`) with 8 tools — read tools for VIEWER+, gated propose/triage for RESPONDER+, ADMIN-only review, rate limits + audit trail; no tool executes actions.
+Phase 1 shipped: Java 25 / Spring Boot 4.2, auth+RBAC, audit log, alert correlation, evidence timeline, human-reviewed proposals, React ops console. **Deployed live 2026-12-13:** frontend https://beacon-incident-console.netlify.app (Netlify), backend https://beacon-api-2vo2.onrender.com (Render free tier, health UP, CORS verified; demo login `admin` / `demo-admin`; first request can take ~50s while the free tier wakes). Phase 2 shipped: Spring AI 2.1 triage + runbook RAG with citations behind human approval; live demo runs the honestly-labelled local fallback until `OPENAI_API_KEY` is set. Phase 3 shipped: authenticated MCP server (Spring AI 2.1, Streamable HTTP at `/mcp`) with 8 tools — read tools for VIEWER+, gated propose/triage for RESPONDER+, ADMIN-only review, rate limits + audit trail; no tool executes actions. Phase 4 shipped: Micrometer/Prometheus business metrics (ADMIN-only scrape, public health), OpenTelemetry tracing wiring (OTLP export off until `OTEL_EXPORTER_OTLP_ENDPOINT` set), correlation IDs + optional structured JSON logs, Grafana dashboard + Prometheus config + compose observability profile (local only, not hosted), alert-storm demo scripts + runbook, security headers, version 1.0.0, 16/16 tests.
 
 ## Target stack (project-specific)
 - **Spring AI 2.1** (provider-agnostic LLM client, Ollama for local demo)
@@ -48,11 +48,13 @@ Phase 1 shipped: Java 25 / Spring Boot 4.2, auth+RBAC, audit log, alert correlat
 - [x] Tool contracts, rate limits, audit trail (typed `@McpTool` schemas + read-only/destructive hints; 60 calls/minute per actor; every call audit-logged as MCP_TOOL_CALL; /mcp requires Basic/OIDC auth or BEACON_MCP_TOKEN bearer service token = RESPONDER, never approve; 3 MCP integration tests, 13/13 total)
 
 ### Phase 4 — Ship v1.0
-- [ ] OpenTelemetry traces + Grafana dashboards
-- [ ] Load/chaos demo scenario, demo GIF/video
-- [ ] Tag v1.0 release, update portfolio card to Shipped
+- [x] OpenTelemetry traces + Grafana dashboards (Boot 4.2 OpenTelemetry starter; export no-op until `OTEL_EXPORTER_OTLP_ENDPOINT` set; Prometheus business metrics ADMIN-only; dashboard JSON + scrape config + `docker compose --profile observability` in repo — local only, not hosted live)
+- [x] Load/chaos demo scenario (`scripts/alert-storm.sh` + k6 version, local-by-default with live guard; `docs/DEMO.md` runbook)
+- [ ] Demo GIF/video (not recorded yet — runbook in `docs/DEMO.md` is the script for it)
+- [x] Version 1.0.0 + CHANGELOG + release notes (`docs/RELEASE-v1.0.0.md`); portfolio card update is tracked outside this repo
+- [ ] Tag `v1.0.0` + GitHub Release — **pending manual step**: the GitHub connector used for pushes has no create-tag/create-release tool, so the tag must be created in the GitHub UI (Releases → Draft a new release → tag `v1.0.0` on `main`, paste `docs/RELEASE-v1.0.0.md`) or with git credentials. Not claimed done until it exists.
 
 ---
 *Maintained by Saurabh Jaju. Roadmap first, then build phase by phase — checkboxes move only when code is merged and CI is green.*
 
-Phase 1+2+3 deployment: **LIVE** — Netlify frontend https://beacon-incident-console.netlify.app + Render backend/PostgreSQL https://beacon-api-2vo2.onrender.com (verified 2026-12-13, health UP, CORS OK). Free-tier wake-up ~50s noted in README.
+Phase 1+2+3+4 deployment: **LIVE** — Netlify frontend https://beacon-incident-console.netlify.app + Render backend/PostgreSQL https://beacon-api-2vo2.onrender.com (verified 2026-12-13, health UP, CORS OK). Free-tier wake-up ~50s noted in README.
