@@ -1,0 +1,4 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Sun Dec 13 16:14:27 UTC 2026
+5868ec7877e12eee7a7feb6cfe21bb63df3bcf95@hatch-egress-proxy\:3128>@default-central-https\://repo.maven.apache.org/maven2/.lastUpdated=1797178467404
+https\://repo.maven.apache.org/maven2/.error=Could not transfer artifact org.springframework.boot\:spring-boot-starter-parent\:pom\:4.2.0 from/to central (https\://repo.maven.apache.org/maven2)\: ClientProtocolException

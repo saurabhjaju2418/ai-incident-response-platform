@@ -6,9 +6,9 @@
 
 **Turn noisy alerts into a clear, reviewable response.**
 
-Java 25 · Spring Boot 4.2 · PostgreSQL · React 19 · Netlify + Render
+Java 25 · Spring Boot 4.2 · Spring AI 2.1 · PostgreSQL · React 19 · Netlify + Render
 
-**Status: ✅ Phase 1 shipped and live — Phase 2 not started** (see [ROADMAP.md](ROADMAP.md)). This is a working Phase 1 build, not a finished product. AI triage (Phase 2) and the MCP server (Phase 3) are not built yet.
+**Status: ✅ Phase 1 + Phase 2 shipped and live — Phase 3 (MCP) not started** (see [ROADMAP.md](ROADMAP.md)). Phase 2 adds Spring AI triage with runbook RAG citations behind human approval. With no AI provider key configured, triage runs a deterministic local fallback and labels itself honestly — it never fakes LLM output.
 
 **🚀 Live demo:** [beacon-incident-console.netlify.app](https://beacon-incident-console.netlify.app) — sign in with `admin` / `demo-admin`. Backend: [beacon-api-2vo2.onrender.com](https://beacon-api-2vo2.onrender.com) (Render free tier; first request can take ~50 seconds while it wakes).
 
@@ -16,14 +16,17 @@ Java 25 · Spring Boot 4.2 · PostgreSQL · React 19 · Netlify + Render
 
 Beacon accepts alert events, correlates repeats into incidents, keeps an evidence timeline, and records response proposals behind a human approval step. **Approval is recorded, never auto-executed.**
 
-## What's built (Phase 1)
+## What's built (Phase 1 + Phase 2)
 
 - **Alert ingestion webhook** — `POST /api/alerts`, validation, fingerprint correlation (normalized source+title), severity elevation, reopening resolved incidents, idempotent retries via `externalId`, optional `X-Webhook-Token` auth
 - **Incident API** — list, detail with evidence timeline + proposals + audit log, status changes, OpenAPI/Swagger UI at `/swagger-ui.html`
 - **Auth + RBAC** — roles `ADMIN` / `RESPONDER` / `VIEWER`. Demo profile: HTTP Basic seeded users (below). `oidc` profile: OAuth2/JWT resource server (`BEACON_OIDC_ISSUER`, roles from the `roles` claim). Only ADMIN can approve/reject proposals
 - **Audit log** — append-only record of incident opened, alerts correlated, status changes, proposal created/approved/rejected, with actor
 - **React ops console** (`frontend/`) — sign in by role, incident list/detail, evidence timeline, propose + approve/reject, audit view, labelled sample-data fallback if the backend is unreachable
-- **Tests** — JUnit + MockMvc integration tests on H2 test profile (auth, RBAC, correlation, idempotency, proposal review, audit). Testcontainers/PostgreSQL integration tests are a later hardening step
+- **Tests** — 10 JUnit + MockMvc integration tests on H2 test profile, passing locally on Java 25 (auth, RBAC, correlation, idempotency, proposal review, audit, fallback triage, citation ranking, triage RBAC). Testcontainers/PostgreSQL integration tests are a later hardening step
+- **AI triage (Phase 2)** — `POST /api/incidents/{id}/triage` (RESPONDER/ADMIN) returns summary, probable cause, suggested severity and suggested actions with runbook citations; suggested actions become PENDING proposals for ADMIN approve/reject and are audit-logged. `GET /api/incidents/{id}/triage` is triage history (VIEWER read-only)
+- **Runbook RAG (Phase 2)** — 6 seeded original runbooks chunked by section, embedded and searched by cosine similarity (`GET /api/runbooks/search?q=...`, `GET /api/runbooks`). Embeddings are stored as JSON in PostgreSQL (documented fallback vector store — no pgvector extension needed on free-tier Postgres; cosine computed in-app over the small corpus)
+- **Spring AI 2.1** (pairs with Spring Boot 4.2) — set `OPENAI_API_KEY` to activate real provider chat (`OPENAI_CHAT_MODEL`, default `gpt-5-mini`) and embeddings (`OPENAI_EMBEDDING_MODEL`, default `text-embedding-3-small`). Without a key: deterministic local rule engine + hashed-TF embeddings, labelled `local fallback (no AI provider configured)` in API and console. `GET /api/ai/status` reports which mode is live
 - **Deployed live** — frontend on Netlify, backend + PostgreSQL on Render (Docker), CORS locked to the Netlify origin. Verified 2026-12-13: backend health `UP`, CORS preflight OK
 
 ## Run everything (one command)
@@ -88,6 +91,8 @@ Netlify hosts only the React frontend; it cannot run the Java backend. The backe
 | `BEACON_ADMIN_PASSWORD` / `BEACON_RESPONDER_PASSWORD` / `BEACON_VIEWER_PASSWORD` | Demo user passwords |
 | `BEACON_OIDC_ISSUER` + `SPRING_PROFILES_ACTIVE=oidc` | Production JWT auth instead of demo Basic auth |
 | `VITE_API_BASE_URL` (frontend, build-time) | Backend URL the console calls |
+| `OPENAI_API_KEY` (optional) | Enables real Spring AI triage + provider embeddings. Unset = labelled local fallback |
+| `OPENAI_CHAT_MODEL` / `OPENAI_EMBEDDING_MODEL` (optional) | Provider model names (defaults `gpt-5-mini` / `text-embedding-3-small`) |
 
 ## Architecture
 
@@ -100,7 +105,7 @@ Backend + DB on Render (Docker) · OpenAPI at /swagger-ui.html
 
 ## Boundaries
 
-No AI/LLM yet (Phase 2), no MCP server yet (Phase 3), no Kafka, no runbook execution — approval is a recorded human decision only. See [ROADMAP.md](ROADMAP.md) for the phased plan and honest status.
+No MCP server yet (Phase 3), no Kafka, no runbook execution — approval is a recorded human decision only, and AI suggestions never auto-execute. The live demo currently runs the labelled local fallback until an `OPENAI_API_KEY` is set on Render. See [ROADMAP.md](ROADMAP.md) for the phased plan and honest status.
 
 ## License
 

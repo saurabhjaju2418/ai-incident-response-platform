@@ -35,4 +35,26 @@ public final class Dtos {
     public record StatusRequest(@NotNull IncidentStatus status) {}
     public record ProposalRequest(@NotBlank @Size(max=240) String action,@NotBlank @Size(max=1000) String rationale) {}
     public record ReviewRequest(boolean approve) {}
+    public record CitationView(String runbookTitle,String runbookSlug,String section,String excerpt,double score) {}
+    public record TriageView(UUID id,UUID incidentId,String summary,String probableCause,Severity suggestedSeverity,
+                             List<String> suggestedActions,List<CitationView> citations,String provider,
+                             Instant createdAt,String createdBy) {
+        public static TriageView of(TriageResult r){
+            List<CitationView> cites = r.getCitations().isBlank() ? List.of() :
+                java.util.Arrays.stream(r.getCitations().split("\n")).map(line -> {
+                    String[] parts=line.split(" \\| ",4);
+                    double score=0;
+                    if(parts.length>2){ try{ score=Double.parseDouble(parts[2].replace("score ","").trim()); }catch(Exception ignored){} }
+                    return new CitationView(parts[0],"",parts.length>1?parts[1]:"",parts.length>3?parts[3]:"",score);
+                }).toList();
+            return new TriageView(r.getId(),r.getIncident().getId(),r.getSummary(),r.getProbableCause(),
+                r.getSuggestedSeverity(),
+                r.getSuggestedActions().isBlank()?List.of():List.of(r.getSuggestedActions().split("\n")),
+                cites,r.getProvider(),r.getCreatedAt(),r.getCreatedBy());
+        }
+    }
+    public record RunbookView(UUID id,String slug,String title,String service) {
+        public static RunbookView of(Runbook r){ return new RunbookView(r.getId(),r.getSlug(),r.getTitle(),r.getService()); }
+    }
+    public record AiStatusView(boolean providerConfigured,String provider,String embeddingMode) {}
 }

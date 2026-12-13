@@ -18,6 +18,18 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${BEACON_OIDC_ISSUER:}
+  ai:
+    openai:
+      # Real provider activates only when OPENAI_API_KEY is set. The placeholder
+      # lets the app boot with zero keys; triage then uses the labelled local fallback
+      # and never calls the provider.
+      api-key: ${OPENAI_API_KEY:disabled-local-fallback}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-5-mini}
+      embedding:
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
 beacon:
   cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:4173}
   webhook-token: ${BEACON_WEBHOOK_TOKEN:}

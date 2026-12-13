@@ -22,6 +22,8 @@ services:
         generateValue: true
       # Public demo logins (documented in README; proposals never execute anything).
       # Change these in the Render dashboard for any non-demo use.
+      - key: OPENAI_API_KEY
+        sync: false  # optional Phase 2: set to enable real Spring AI triage; unset = labelled local fallback
       - key: BEACON_ADMIN_PASSWORD
         value: demo-admin
       - key: BEACON_RESPONDER_PASSWORD

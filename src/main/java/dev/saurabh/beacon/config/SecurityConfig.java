@@ -68,6 +68,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST,"/api/proposals/*/review").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH,"/api/incidents/*/status").hasAnyRole("RESPONDER","ADMIN")
                 .requestMatchers(HttpMethod.POST,"/api/incidents/*/proposals").hasAnyRole("RESPONDER","ADMIN")
+                .requestMatchers(HttpMethod.POST,"/api/incidents/*/triage").hasAnyRole("RESPONDER","ADMIN")
                 .requestMatchers(HttpMethod.GET,"/api/**").hasAnyRole("VIEWER","RESPONDER","ADMIN")
                 .anyRequest().authenticated());
     }

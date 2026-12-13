@@ -8,6 +8,11 @@ export interface Proposal { id:string; incidentId:string; action:string; rationa
   approvalState:'PENDING'|'APPROVED'|'REJECTED'; createdAt:string; createdBy?:string; reviewedAt?:string; reviewedBy?:string }
 export interface Audit { id:string; actor:string; action:string; detail:string; createdAt:string }
 export interface IncidentDetail { incident:Incident; evidence:Evidence[]; proposals:Proposal[]; audit:Audit[] }
+export interface Citation { runbookTitle:string; runbookSlug:string; section:string; excerpt:string; score:number }
+export interface Triage { id:string; incidentId:string; summary:string; probableCause:string;
+  suggestedSeverity:Severity; suggestedActions:string[]; citations:Citation[]; provider:string;
+  createdAt:string; createdBy?:string }
+export interface AiStatus { providerConfigured:boolean; provider:string; embeddingMode:string }
 let credentials = sessionStorage.getItem('beacon-auth') ?? '';
 export function setCredentials(user:string, pass:string){
   credentials = btoa(`${user}:${pass}`); sessionStorage.setItem('beacon-auth', credentials);
@@ -28,6 +33,10 @@ export const api = {
     req<Proposal>(`/api/incidents/${id}/proposals`,{method:'POST',body:JSON.stringify({action,rationale})}),
   review: (id:string,approve:boolean) =>
     req<Proposal>(`/api/proposals/${id}/review`,{method:'POST',body:JSON.stringify({approve})}),
+  triage: (id:string) => req<Triage>(`/api/incidents/${id}/triage`,{method:'POST'}),
+  triageHistory: (id:string) => req<Triage[]>(`/api/incidents/${id}/triage`),
+  runbookSearch: (q:string) => req<Citation[]>(`/api/runbooks/search?q=${encodeURIComponent(q)}&limit=5`),
+  aiStatus: () => req<AiStatus>('/api/ai/status'),
   ingestDemo: () => req<Incident>('/api/alerts',{method:'POST',body:JSON.stringify({
     title:'Demo alert from console', source:'console', summary:'Sent from the Beacon ops console demo button.',
     severity:'MEDIUM', occurredAt:new Date().toISOString(), externalId:`console-${Date.now()}`})}),

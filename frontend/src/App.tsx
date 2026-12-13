@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, SAMPLE, setCredentials, currentUser, API_BASE,
-  type Incident, type IncidentDetail, type IncidentStatus } from './api';
+  type Incident, type IncidentDetail, type IncidentStatus, type Triage, type Citation, type AiStatus } from './api';
 
 const sevColor: Record<string,string> = { CRITICAL:'bg-red-600', HIGH:'bg-orange-500', MEDIUM:'bg-yellow-500 text-black', LOW:'bg-sky-600' };
 const DEMO_USERS = [
@@ -15,16 +15,22 @@ export default function App(){
   const [sampleMode,setSampleMode] = useState(false);
   const [error,setError] = useState('');
   const [action,setAction] = useState(''); const [rationale,setRationale] = useState('');
+  const [triage,setTriage] = useState<Triage|null>(null);
+  const [aiStatus,setAiStatus] = useState<AiStatus|null>(null);
+  const [rbQuery,setRbQuery] = useState(''); const [rbHits,setRbHits] = useState<Citation[]>([]);
 
   async function load(){
     try { setIncidents(await api.list()); setSampleMode(false); setError(''); }
     catch(e){ setIncidents(SAMPLE); setSampleMode(true);
       setError(`Backend unreachable at ${API_BASE} — showing labelled sample data. On Render's free tier the first request can take 30–60s while the service wakes; press Refresh. (${String(e).slice(0,120)})`); }
   }
-  useEffect(()=>{ if(user) load(); },[user]);
+  useEffect(()=>{ if(user){ load(); api.aiStatus().then(setAiStatus).catch(()=>{}); } },[user]);
   async function open(id:string){
     if(sampleMode){ setDetail(null); return; }
-    try { setDetail(await api.detail(id)); } catch(e){ setError(String(e)); }
+    try { setDetail(await api.detail(id));
+      const hist = await api.triageHistory(id).catch(()=>[] as Triage[]);
+      setTriage(hist[0] ?? null);
+    } catch(e){ setError(String(e)); }
   }
   async function act(fn:()=>Promise<unknown>){
     try { await fn(); await load(); if(detail) setDetail(await api.detail(detail.incident.id)); }
@@ -85,6 +91,23 @@ export default function App(){
               <li key={e.id} className="bg-slate-800 rounded-lg p-3 text-sm">
                 <span className="text-slate-400">{new Date(e.observedAt).toLocaleString()} · {e.source}</span><br/>{e.summary}</li>))}
             </ul>
+            <h3 className="font-bold mt-6 mb-2">AI triage (Phase 2)</h3>
+            {aiStatus && <p className="text-xs text-slate-400 mb-2">Provider: {aiStatus.provider} · embeddings: {aiStatus.embeddingMode}</p>}
+            <button className="bg-violet-600 hover:bg-violet-500 font-semibold rounded-lg px-4 py-2 text-sm"
+              onClick={()=>act(async()=>{ setTriage(await api.triage(detail.incident.id)); })}>
+              Run triage</button>
+            {triage && <div className="bg-slate-800 rounded-lg p-4 text-sm mt-3 grid gap-2">
+              <div><span className="px-2 py-0.5 rounded text-xs bg-violet-700">{triage.provider}</span>
+                <span className="ml-2 text-slate-400">suggested severity <b>{triage.suggestedSeverity}</b></span></div>
+              <p><b>Summary:</b> {triage.summary}</p>
+              <p><b>Probable cause:</b> {triage.probableCause}</p>
+              <div><b>Suggested actions</b> (added below as proposals — admin approve/reject):
+                <ul className="list-disc ml-5">{triage.suggestedActions.map((a,i)=><li key={i}>{a}</li>)}</ul></div>
+              <div><b>Runbook citations:</b>
+                <ul className="grid gap-1 mt-1">{triage.citations.map((c,i)=>(
+                  <li key={i} className="text-slate-300">📖 {c.runbookTitle} / {c.section} (score {c.score})<br/>
+                  <span className="text-slate-400">{c.excerpt}</span></li>))}</ul></div>
+            </div>}
             <h3 className="font-bold mt-6 mb-2">Response proposals (human approval — never auto-executed)</h3>
             <ul className="grid gap-2">{detail.proposals.map(p=>(
               <li key={p.id} className="bg-slate-800 rounded-lg p-3 text-sm">
@@ -111,6 +134,20 @@ export default function App(){
             </ul>
           </>}
         </div>
+      </section>
+      <section className="bg-slate-900 border border-slate-700 rounded-xl p-5 mt-6">
+        <h2 className="text-xl font-bold">Runbook search (RAG corpus)</h2>
+        <p className="text-slate-400 text-sm mt-1">Search seeded runbooks by similarity. Hits show runbook + section citations.</p>
+        <div className="flex gap-2 mt-3">
+          <input className="flex-1 bg-slate-800 border border-slate-600 rounded-lg p-2"
+            placeholder="e.g. checkout latency p95" value={rbQuery} onChange={e=>setRbQuery(e.target.value)} />
+          <button className="bg-amber-500 text-black font-semibold rounded-lg px-4 py-2"
+            onClick={()=>act(async()=>{ setRbHits(await api.runbookSearch(rbQuery)); })}>Search</button>
+        </div>
+        <ul className="grid gap-2 mt-3">{rbHits.map((c,i)=>(
+          <li key={i} className="bg-slate-800 rounded-lg p-3 text-sm">
+            📖 <b>{c.runbookTitle}</b> / {c.section} (score {c.score})<br/>
+            <span className="text-slate-400">{c.excerpt}</span></li>))}</ul>
       </section>
     </main>);
 }
