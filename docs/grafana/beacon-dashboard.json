@@ -71,7 +71,7 @@
       },
       "targets": [
         {
-          "expr": "rate(beacon_incidents_created_total[5m]) * 60",
+          "expr": "rate(beacon_incidents_total[5m]) * 60",
           "legendFormat": "{{outcome}}{{tool}}{{decision}}{{provider}}",
           "refId": "A"
         }

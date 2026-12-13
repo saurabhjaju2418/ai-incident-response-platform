@@ -77,8 +77,8 @@ console also shows this endpoint, tool list and config example.
 
 - **Metrics:** `GET /actuator/prometheus` requires ADMIN (demo: `admin` /
   `demo-admin`). Business counters: `beacon_alerts_ingested_total{outcome}`,
-  `beacon_incidents_created_total`, `beacon_triage_runs_total{provider}`,
-  `beacon_mcp_tool_calls_total{tool}`, `beacon_proposals_created_total{source}`,
+  `beacon_incidents_total`, `beacon_triage_runs_total{provider}`,
+  `beacon_mcp_tool_calls_total{tool}`, `beacon_proposals_total{source}`,
   `beacon_proposals_reviewed_total{decision}`, plus standard JVM/HTTP metrics.
   `/actuator/health` and `/actuator/info` stay public; health details are never shown.
 - **Console panel:** signed-in console shows version, honest AI mode and live
