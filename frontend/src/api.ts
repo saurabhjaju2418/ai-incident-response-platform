@@ -1,0 +1,42 @@
+export const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://localhost:8080';
+export type Severity = 'LOW'|'MEDIUM'|'HIGH'|'CRITICAL';
+export type IncidentStatus = 'OPEN'|'ACKNOWLEDGED'|'RESOLVED';
+export interface Incident { id:string; title:string; source:string; severity:Severity; status:IncidentStatus;
+  openedAt:string; updatedAt:string; evidenceCount:number }
+export interface Evidence { id:string; source:string; observedAt:string; summary:string; externalId?:string }
+export interface Proposal { id:string; incidentId:string; action:string; rationale:string;
+  approvalState:'PENDING'|'APPROVED'|'REJECTED'; createdAt:string; createdBy?:string; reviewedAt?:string; reviewedBy?:string }
+export interface Audit { id:string; actor:string; action:string; detail:string; createdAt:string }
+export interface IncidentDetail { incident:Incident; evidence:Evidence[]; proposals:Proposal[]; audit:Audit[] }
+let credentials = sessionStorage.getItem('beacon-auth') ?? '';
+export function setCredentials(user:string, pass:string){
+  credentials = btoa(`${user}:${pass}`); sessionStorage.setItem('beacon-auth', credentials);
+}
+export function currentUser(){ try { return atob(credentials).split(':')[0]; } catch { return ''; } }
+async function req<T>(path:string, init:RequestInit={}):Promise<T>{
+  const res = await fetch(`${API_BASE}${path}`, { ...init, headers:{
+    'Content-Type':'application/json', ...(credentials?{Authorization:`Basic ${credentials}`}:{}), ...(init.headers??{}) }});
+  if(!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0,160)}`);
+  return res.json() as Promise<T>;
+}
+export const api = {
+  list: () => req<Incident[]>('/api/incidents'),
+  detail: (id:string) => req<IncidentDetail>(`/api/incidents/${id}`),
+  setStatus: (id:string,status:IncidentStatus) =>
+    req<Incident>(`/api/incidents/${id}/status`,{method:'PATCH',body:JSON.stringify({status})}),
+  propose: (id:string,action:string,rationale:string) =>
+    req<Proposal>(`/api/incidents/${id}/proposals`,{method:'POST',body:JSON.stringify({action,rationale})}),
+  review: (id:string,approve:boolean) =>
+    req<Proposal>(`/api/proposals/${id}/review`,{method:'POST',body:JSON.stringify({approve})}),
+  ingestDemo: () => req<Incident>('/api/alerts',{method:'POST',body:JSON.stringify({
+    title:'Demo alert from console', source:'console', summary:'Sent from the Beacon ops console demo button.',
+    severity:'MEDIUM', occurredAt:new Date().toISOString(), externalId:`console-${Date.now()}`})}),
+};
+/** Clearly-labelled sample data, shown only when the backend is unreachable
+    (e.g. Render free tier waking up). Never presented as live data. */
+export const SAMPLE: Incident[] = [
+  { id:'sample-1', title:'Checkout latency elevated (sample)', source:'payments', severity:'CRITICAL',
+    status:'OPEN', openedAt:new Date(Date.now()-42*60000).toISOString(), updatedAt:new Date().toISOString(), evidenceCount:2 },
+  { id:'sample-2', title:'Disk usage above 85% (sample)', source:'infra', severity:'MEDIUM',
+    status:'ACKNOWLEDGED', openedAt:new Date(Date.now()-3*3600000).toISOString(), updatedAt:new Date().toISOString(), evidenceCount:1 },
+];

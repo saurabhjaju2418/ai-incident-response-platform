@@ -1,0 +1,33 @@
+# Render Blueprint: Spring Boot API (Docker) + PostgreSQL.
+# Deploy: Render Dashboard -> New -> Blueprint -> select this repo. Then set
+# CORS_ALLOWED_ORIGINS to the Netlify site URL and VITE_API_BASE_URL on Netlify to this service URL.
+# Free tier note: the web service sleeps after inactivity; first request can take 30-60s.
+services:
+  - type: web
+    name: beacon-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: beacon-db, property: connectionString }
+      - key: DATABASE_USER
+        fromDatabase: { name: beacon-db, property: user }
+      - key: DATABASE_PASSWORD
+        fromDatabase: { name: beacon-db, property: password }
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false  # set to https://<your-site>.netlify.app after Netlify deploy
+      - key: BEACON_WEBHOOK_TOKEN
+        generateValue: true
+      - key: BEACON_ADMIN_PASSWORD
+        generateValue: true
+      - key: BEACON_RESPONDER_PASSWORD
+        generateValue: true
+      - key: BEACON_VIEWER_PASSWORD
+        generateValue: true
+databases:
+  - name: beacon-db
+    plan: free
+    databaseName: beacon
+    user: beacon
