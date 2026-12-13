@@ -1,9 +1,9 @@
 # Roadmap — Beacon — AI Incident Response
 
-**Status: 🔨 Building — Phase 1 built (Raw MVP → v1.0)** · Build order and phases below. One project at a time; this repo is built after the previous project ships v1.0, in portfolio order.
+**Status: ✅ Phase 1 shipped and deployed live — Phase 2 not started (Raw MVP → v1.0)** · Build order and phases below. One project at a time; this repo is built after the previous project ships v1.0, in portfolio order.
 
 ## Where it is today (honest)
-Phase 1 built: Java 25 / Spring Boot 4.2, auth+RBAC, audit log, alert correlation, evidence timeline, human-reviewed proposals, React ops console, Netlify+Render deploy config. No AI yet (Phase 2), no MCP yet (Phase 3), not deployed yet — accounts to connect.
+Phase 1 shipped: Java 25 / Spring Boot 4.2, auth+RBAC, audit log, alert correlation, evidence timeline, human-reviewed proposals, React ops console. **Deployed live 2026-12-13:** frontend https://beacon-incident-console.netlify.app (Netlify), backend https://beacon-api-2vo2.onrender.com (Render free tier, health UP, CORS verified; demo login `admin` / `demo-admin`; first request can take ~50s while the free tier wakes). No AI yet — Phase 2 not started. No MCP yet (Phase 3).
 
 ## Target stack (project-specific)
 - **Spring AI 2.1** (provider-agnostic LLM client, Ollama for local demo)
@@ -55,4 +55,4 @@ Phase 1 built: Java 25 / Spring Boot 4.2, auth+RBAC, audit log, alert correlatio
 ---
 *Maintained by Saurabh Jaju. Roadmap first, then build phase by phase — checkboxes move only when code is merged and CI is green.*
 
-Phase 1 deployment: Netlify frontend + Render backend/PostgreSQL (`netlify.toml`, `render.yaml`) — connect accounts to deploy; free-tier sleep noted in README.
+Phase 1 deployment: **LIVE** — Netlify frontend https://beacon-incident-console.netlify.app + Render backend/PostgreSQL https://beacon-api-2vo2.onrender.com (verified 2026-12-13, health UP, CORS OK). Free-tier wake-up ~50s noted in README.

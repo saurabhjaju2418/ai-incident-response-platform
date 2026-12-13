@@ -8,7 +8,9 @@
 
 Java 25 · Spring Boot 4.2 · PostgreSQL · React 19 · Netlify + Render
 
-**Status: 🔨 Building — Phase 1 of 4** (see [ROADMAP.md](ROADMAP.md)). This is a working Phase 1 build, not a finished product. AI triage (Phase 2) and the MCP server (Phase 3) are not built yet.
+**Status: ✅ Phase 1 shipped and live — Phase 2 not started** (see [ROADMAP.md](ROADMAP.md)). This is a working Phase 1 build, not a finished product. AI triage (Phase 2) and the MCP server (Phase 3) are not built yet.
+
+**🚀 Live demo:** [beacon-incident-console.netlify.app](https://beacon-incident-console.netlify.app) — sign in with `admin` / `demo-admin`. Backend: [beacon-api-2vo2.onrender.com](https://beacon-api-2vo2.onrender.com) (Render free tier; first request can take ~50 seconds while it wakes).
 
 </div>
 
@@ -22,7 +24,7 @@ Beacon accepts alert events, correlates repeats into incidents, keeps an evidenc
 - **Audit log** — append-only record of incident opened, alerts correlated, status changes, proposal created/approved/rejected, with actor
 - **React ops console** (`frontend/`) — sign in by role, incident list/detail, evidence timeline, propose + approve/reject, audit view, labelled sample-data fallback if the backend is unreachable
 - **Tests** — JUnit + MockMvc integration tests on H2 test profile (auth, RBAC, correlation, idempotency, proposal review, audit). Testcontainers/PostgreSQL integration tests are a later hardening step
-- **Deploy-ready** — `netlify.toml` (frontend), `render.yaml` + `Dockerfile` (backend + PostgreSQL), CORS via env var
+- **Deployed live** — frontend on Netlify, backend + PostgreSQL on Render (Docker), CORS locked to the Netlify origin. Verified 2026-12-13: backend health `UP`, CORS preflight OK
 
 ## Run everything (one command)
 
@@ -53,7 +55,19 @@ curl -X POST http://localhost:8080/api/alerts \
   -d '{"title":"checkout latency elevated","source":"payments","summary":"p95 latency reached 2.4s","severity":"HIGH","occurredAt":"2026-12-13T08:00:00Z","externalId":"pay-123"}'
 ```
 
-## Deploy (Netlify + Render)
+## Live deployment (Netlify + Render)
+
+| Piece | URL |
+|---|---|
+| React ops console (Netlify) | https://beacon-incident-console.netlify.app |
+| Spring Boot API (Render free tier) | https://beacon-api-2vo2.onrender.com |
+| Health | https://beacon-api-2vo2.onrender.com/actuator/health |
+
+Demo login: `admin` / `demo-admin` (also `responder` / `demo-responder`, `viewer` / `demo-viewer`). Verified live 2026-12-13: health `UP`, CORS verified for the Netlify origin.
+
+**Free-tier wake-up:** Render's free service sleeps after inactivity — the first request can take ~50 seconds. Wait, then refresh.
+
+### Redeploy / your own copy
 
 Netlify hosts only the React frontend; it cannot run the Java backend. The backend + PostgreSQL run on Render.
 
