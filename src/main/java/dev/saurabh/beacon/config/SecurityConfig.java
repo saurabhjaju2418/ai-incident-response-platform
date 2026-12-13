@@ -29,11 +29,15 @@ import java.util.*;
  *  - oidc profile: OAuth2 resource server validating JWTs from BEACON_OIDC_ISSUER;
  *    roles come from the "roles" claim (ADMIN / RESPONDER / VIEWER).
  * Alert webhooks may alternatively present X-Webhook-Token matching BEACON_WEBHOOK_TOKEN.
+ * Phase 3 MCP (/mcp, Streamable HTTP): never unauthenticated. Same Basic/OIDC auth as
+ * the API, or Authorization: Bearer <BEACON_MCP_TOKEN> which maps to a RESPONDER
+ * service account ("mcp-service") that can read and propose but can never approve.
  */
 @Configuration @EnableWebSecurity
 public class SecurityConfig {
     @Value("${beacon.cors-allowed-origins:http://localhost:5173}") private String corsOrigins;
     @Value("${beacon.webhook-token:}") private String webhookToken;
+    @Value("${beacon.mcp-token:}") private String mcpToken;
 
     @Bean PasswordEncoder passwordEncoder(){ return PasswordEncoderFactories.createDelegatingPasswordEncoder(); }
 
@@ -62,6 +66,7 @@ public class SecurityConfig {
             .cors(c -> c.configurationSource(corsSource()))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .addFilterBefore(webhookFilter(), UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(mcpTokenFilter(), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/actuator/health","/actuator/info","/swagger-ui/**","/swagger-ui.html","/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.POST,"/api/alerts").hasAnyRole("RESPONDER","ADMIN","WEBHOOK")
@@ -70,6 +75,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST,"/api/incidents/*/proposals").hasAnyRole("RESPONDER","ADMIN")
                 .requestMatchers(HttpMethod.POST,"/api/incidents/*/triage").hasAnyRole("RESPONDER","ADMIN")
                 .requestMatchers(HttpMethod.GET,"/api/**").hasAnyRole("VIEWER","RESPONDER","ADMIN")
+                .requestMatchers("/mcp","/mcp/**").hasAnyRole("VIEWER","RESPONDER","ADMIN")
                 .anyRequest().authenticated());
     }
     private Filter webhookFilter(){
@@ -80,6 +86,24 @@ public class SecurityConfig {
                         && webhookToken.equals(r.getHeader("X-Webhook-Token"))){
                     var auth=new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
                         "webhook",null,List.of(new SimpleGrantedAuthority("ROLE_WEBHOOK")));
+                    org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(auth);
+                }
+                chain.doFilter(req,res);
+            }
+        };
+    }
+    /** Bearer service token for MCP clients that cannot do Basic/OIDC. RESPONDER only:
+        can read and create PENDING proposals, can never approve (ADMIN-only). */
+    private Filter mcpTokenFilter(){
+        return new GenericFilter(){
+            public void doFilter(ServletRequest req,ServletResponse res,FilterChain chain) throws IOException,ServletException{
+                HttpServletRequest r=(HttpServletRequest)req;
+                String header=r.getHeader("Authorization");
+                if(!mcpToken.isBlank() && r.getRequestURI().startsWith("/mcp")
+                        && header!=null && header.equals("Bearer "+mcpToken)){
+                    var auth=new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                        "mcp-service",null,List.of(new SimpleGrantedAuthority("ROLE_RESPONDER"),
+                            new SimpleGrantedAuthority("ROLE_VIEWER")));
                     org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(auth);
                 }
                 chain.doFilter(req,res);
@@ -99,7 +123,9 @@ public class SecurityConfig {
         CorsConfiguration cfg=new CorsConfiguration();
         cfg.setAllowedOrigins(Arrays.stream(corsOrigins.split(",")).map(String::trim).filter(s->!s.isBlank()).toList());
         cfg.setAllowedMethods(List.of("GET","POST","PATCH","DELETE","OPTIONS"));
-        cfg.setAllowedHeaders(List.of("Authorization","Content-Type","X-Webhook-Token"));
+        cfg.setAllowedHeaders(List.of("Authorization","Content-Type","X-Webhook-Token",
+            "Mcp-Session-Id","MCP-Protocol-Version","Last-Event-Id"));
+        cfg.setExposedHeaders(List.of("Mcp-Session-Id"));
         cfg.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource src=new UrlBasedCorsConfigurationSource();
         src.registerCorsConfiguration("/**",cfg);

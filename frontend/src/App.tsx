@@ -48,6 +48,35 @@ export default function App(){
         </div>
         <p className="text-xs text-slate-500 mt-4">Demo passwords are documented in the README and changeable via environment variables. Production uses OIDC/JWT (profile <code>oidc</code>).</p>
       </div>
+
+      <section className="bg-slate-900 border border-slate-700 rounded-xl p-5 mt-6">
+        <h2 className="text-xl font-bold">MCP server (Phase 3)</h2>
+        <p className="text-slate-400 text-sm mt-1">
+          Beacon exposes incident tools to AI agents over MCP (Streamable HTTP).
+          Endpoint: <code className="text-amber-300">{API_BASE}/mcp</code> — authentication required
+          (demo Basic users, OIDC JWT, or a <code>BEACON_MCP_TOKEN</code> bearer service token).
+          Read tools need VIEWER+, <code>propose_action</code>/<code>run_triage</code> need RESPONDER+ and only
+          create PENDING proposals, <code>review_proposal</code> is ADMIN-only. No MCP tool executes actions;
+          every call is rate-limited and audit-logged.
+        </p>
+        <ul className="grid sm:grid-cols-2 gap-2 mt-3 text-sm">
+          {['list_incidents — incidents, newest first (read)',
+            'get_incident — timeline, proposals, audit (read)',
+            'search_runbooks — RAG hits with citations (read)',
+            'get_triage — triage history (read)',
+            'ai_status — provider or local fallback (read)',
+            'run_triage — triage → PENDING proposals (responder+)',
+            'propose_action — PENDING proposal only (responder+)',
+            'review_proposal — approve/reject decision (admin)'].map(x=>(
+            <li key={x} className="bg-slate-800 rounded-lg p-3"><code>{x.split(' — ')[0]}</code>
+              <span className="text-slate-400"> — {x.split(' — ')[1]}</span></li>))}
+        </ul>
+        <p className="text-slate-400 text-sm mt-4">Example MCP client config (replace the placeholder token; never commit a real one):</p>
+        <pre className="bg-slate-950 border border-slate-700 rounded-lg p-4 mt-2 text-xs overflow-x-auto">{JSON.stringify({
+          mcpServers: { beacon: { url: `${API_BASE}/mcp`,
+            headers: { Authorization: 'Bearer <BEACON_MCP_TOKEN>' } } }
+        }, null, 2)}</pre>
+      </section>
     </main>);
   return (
     <main className="max-w-6xl mx-auto p-6">
@@ -148,6 +177,35 @@ export default function App(){
           <li key={i} className="bg-slate-800 rounded-lg p-3 text-sm">
             📖 <b>{c.runbookTitle}</b> / {c.section} (score {c.score})<br/>
             <span className="text-slate-400">{c.excerpt}</span></li>))}</ul>
+      </section>
+
+      <section className="bg-slate-900 border border-slate-700 rounded-xl p-5 mt-6">
+        <h2 className="text-xl font-bold">MCP server (Phase 3)</h2>
+        <p className="text-slate-400 text-sm mt-1">
+          Beacon exposes incident tools to AI agents over MCP (Streamable HTTP).
+          Endpoint: <code className="text-amber-300">{API_BASE}/mcp</code> — authentication required
+          (demo Basic users, OIDC JWT, or a <code>BEACON_MCP_TOKEN</code> bearer service token).
+          Read tools need VIEWER+, <code>propose_action</code>/<code>run_triage</code> need RESPONDER+ and only
+          create PENDING proposals, <code>review_proposal</code> is ADMIN-only. No MCP tool executes actions;
+          every call is rate-limited and audit-logged.
+        </p>
+        <ul className="grid sm:grid-cols-2 gap-2 mt-3 text-sm">
+          {['list_incidents — incidents, newest first (read)',
+            'get_incident — timeline, proposals, audit (read)',
+            'search_runbooks — RAG hits with citations (read)',
+            'get_triage — triage history (read)',
+            'ai_status — provider or local fallback (read)',
+            'run_triage — triage → PENDING proposals (responder+)',
+            'propose_action — PENDING proposal only (responder+)',
+            'review_proposal — approve/reject decision (admin)'].map(x=>(
+            <li key={x} className="bg-slate-800 rounded-lg p-3"><code>{x.split(' — ')[0]}</code>
+              <span className="text-slate-400"> — {x.split(' — ')[1]}</span></li>))}
+        </ul>
+        <p className="text-slate-400 text-sm mt-4">Example MCP client config (replace the placeholder token; never commit a real one):</p>
+        <pre className="bg-slate-950 border border-slate-700 rounded-lg p-4 mt-2 text-xs overflow-x-auto">{JSON.stringify({
+          mcpServers: { beacon: { url: `${API_BASE}/mcp`,
+            headers: { Authorization: 'Bearer <BEACON_MCP_TOKEN>' } } }
+        }, null, 2)}</pre>
       </section>
     </main>);
 }

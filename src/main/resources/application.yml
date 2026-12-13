@@ -30,9 +30,21 @@ spring:
       embedding:
         options:
           model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+    mcp:
+      server:
+        # Phase 3: Streamable HTTP MCP server at /mcp (Spring AI 2.1).
+        # The starter adds no auth of its own; SecurityConfig requires
+        # authentication on /mcp and BeaconMcpTools enforces per-tool roles.
+        name: beacon-incident-mcp
+        version: 0.4.0
+        protocol: STREAMABLE
+        type: SYNC
 beacon:
   cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:4173}
   webhook-token: ${BEACON_WEBHOOK_TOKEN:}
+  # Optional bearer service token for MCP clients (RESPONDER service account:
+  # read + propose, never approve). Unset = Basic/OIDC auth only.
+  mcp-token: ${BEACON_MCP_TOKEN:}
   demo:
     admin-password: ${BEACON_ADMIN_PASSWORD:demo-admin}
     responder-password: ${BEACON_RESPONDER_PASSWORD:demo-responder}

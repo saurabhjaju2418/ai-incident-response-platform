@@ -1,9 +1,9 @@
 # Roadmap — Beacon — AI Incident Response
 
-**Status: ✅ Phase 1 + Phase 2 shipped and deployed live — Phase 3 not started (Raw MVP → v1.0)** · Build order and phases below. One project at a time; this repo is built after the previous project ships v1.0, in portfolio order.
+**Status: ✅ Phase 1 + Phase 2 + Phase 3 shipped and deployed live — Phase 4 not started (Raw MVP → v1.0)** · Build order and phases below. One project at a time; this repo is built after the previous project ships v1.0, in portfolio order.
 
 ## Where it is today (honest)
-Phase 1 shipped: Java 25 / Spring Boot 4.2, auth+RBAC, audit log, alert correlation, evidence timeline, human-reviewed proposals, React ops console. **Deployed live 2026-12-13:** frontend https://beacon-incident-console.netlify.app (Netlify), backend https://beacon-api-2vo2.onrender.com (Render free tier, health UP, CORS verified; demo login `admin` / `demo-admin`; first request can take ~50s while the free tier wakes). Phase 2 shipped: Spring AI 2.1 triage + runbook RAG with citations behind human approval; live demo runs the honestly-labelled local fallback until `OPENAI_API_KEY` is set. No MCP yet (Phase 3).
+Phase 1 shipped: Java 25 / Spring Boot 4.2, auth+RBAC, audit log, alert correlation, evidence timeline, human-reviewed proposals, React ops console. **Deployed live 2026-12-13:** frontend https://beacon-incident-console.netlify.app (Netlify), backend https://beacon-api-2vo2.onrender.com (Render free tier, health UP, CORS verified; demo login `admin` / `demo-admin`; first request can take ~50s while the free tier wakes). Phase 2 shipped: Spring AI 2.1 triage + runbook RAG with citations behind human approval; live demo runs the honestly-labelled local fallback until `OPENAI_API_KEY` is set. Phase 3 shipped: authenticated MCP server (Spring AI 2.1, Streamable HTTP at `/mcp`) with 8 tools — read tools for VIEWER+, gated propose/triage for RESPONDER+, ADMIN-only review, rate limits + audit trail; no tool executes actions.
 
 ## Target stack (project-specific)
 - **Spring AI 2.1** (provider-agnostic LLM client, Ollama for local demo)
@@ -44,8 +44,8 @@ Phase 1 shipped: Java 25 / Spring Boot 4.2, auth+RBAC, audit log, alert correlat
 - [x] Human-in-the-loop approve/reject for every suggested action (suggestions become PENDING proposals, ADMIN-only review, audit-logged, never auto-executed)
 
 ### Phase 3 — MCP server
-- [ ] MCP tools for incidents (read-only), then gated writes
-- [ ] Tool contracts, rate limits, audit trail
+- [x] MCP tools for incidents (read-only), then gated writes (Spring AI 2.1 `spring-ai-starter-mcp-server-webmvc`, Streamable HTTP at `/mcp`; 8 tools: list_incidents, get_incident, search_runbooks, get_triage, ai_status, run_triage, propose_action, review_proposal)
+- [x] Tool contracts, rate limits, audit trail (typed `@McpTool` schemas + read-only/destructive hints; 60 calls/minute per actor; every call audit-logged as MCP_TOOL_CALL; /mcp requires Basic/OIDC auth or BEACON_MCP_TOKEN bearer service token = RESPONDER, never approve; 3 MCP integration tests, 13/13 total)
 
 ### Phase 4 — Ship v1.0
 - [ ] OpenTelemetry traces + Grafana dashboards
@@ -55,4 +55,4 @@ Phase 1 shipped: Java 25 / Spring Boot 4.2, auth+RBAC, audit log, alert correlat
 ---
 *Maintained by Saurabh Jaju. Roadmap first, then build phase by phase — checkboxes move only when code is merged and CI is green.*
 
-Phase 1+2 deployment: **LIVE** — Netlify frontend https://beacon-incident-console.netlify.app + Render backend/PostgreSQL https://beacon-api-2vo2.onrender.com (verified 2026-12-13, health UP, CORS OK). Free-tier wake-up ~50s noted in README.
+Phase 1+2+3 deployment: **LIVE** — Netlify frontend https://beacon-incident-console.netlify.app + Render backend/PostgreSQL https://beacon-api-2vo2.onrender.com (verified 2026-12-13, health UP, CORS OK). Free-tier wake-up ~50s noted in README.
