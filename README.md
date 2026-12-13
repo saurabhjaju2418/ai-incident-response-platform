@@ -60,7 +60,7 @@ Netlify hosts only the React frontend; it cannot run the Java backend. The backe
 1. **Render:** Dashboard → New → Blueprint → select this repo (`render.yaml` creates the Docker web service + PostgreSQL, health check `/actuator/health`, generated secrets). Note the service URL.
 2. **Netlify:** Add new site → Import from Git → select this repo (`netlify.toml` builds `frontend/`). Set env var `VITE_API_BASE_URL` to the Render URL.
 3. **Back on Render:** set `CORS_ALLOWED_ORIGINS` to `https://<your-site>.netlify.app` and redeploy.
-4. Sign in on the Netlify site with the generated demo passwords from Render env vars (`BEACON_ADMIN_PASSWORD` etc.).
+4. Sign in on the Netlify site with the demo users above (`render.yaml` sets the same demo passwords; change them in the Render dashboard for any non-demo use — note the console's one-click demo buttons use the documented defaults).
 
 **Free-tier honesty:** Render's free web service sleeps after inactivity — the first request can take 30–60 seconds while it wakes. The console shows clearly-labelled sample data until the backend answers. Free PostgreSQL on Render also has size/expiry limits; check Render's current terms before relying on it.
 

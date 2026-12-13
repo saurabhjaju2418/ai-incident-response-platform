@@ -20,12 +20,14 @@ services:
         sync: false  # set to https://<your-site>.netlify.app after Netlify deploy
       - key: BEACON_WEBHOOK_TOKEN
         generateValue: true
+      # Public demo logins (documented in README; proposals never execute anything).
+      # Change these in the Render dashboard for any non-demo use.
       - key: BEACON_ADMIN_PASSWORD
-        generateValue: true
+        value: demo-admin
       - key: BEACON_RESPONDER_PASSWORD
-        generateValue: true
+        value: demo-responder
       - key: BEACON_VIEWER_PASSWORD
-        generateValue: true
+        value: demo-viewer
 databases:
   - name: beacon-db
     plan: free
