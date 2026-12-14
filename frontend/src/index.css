@@ -2,3 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 body{background:#0b0f14;color:#e6edf3;font-family:Inter,system-ui,sans-serif}
+button{min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+html[data-theme="day"] body{background:#f6f4ee;color:#17202b}
+html[data-theme="day"] .bg-slate-900,html[data-theme="day"] .bg-slate-800{background:#fff!important}
+html[data-theme="day"] .bg-slate-950{background:#ece8dd!important}
+html[data-theme="day"] .bg-slate-700{background:#e3ded0!important}
+html[data-theme="day"] .text-slate-400,html[data-theme="day"] .text-slate-500,html[data-theme="day"] .text-slate-300{color:#4b5563!important}
+html[data-theme="day"] .border-slate-700,html[data-theme="day"] .border-slate-600{border-color:#d6d0bf!important}
+html[data-theme="day"] input,html[data-theme="day"] select{background:#fff!important;color:#17202b}

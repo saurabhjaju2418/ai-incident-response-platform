@@ -1,0 +1,60 @@
+// i18n: English default (never auto-switch from device locale), mother-tongue picker, RTL.
+export const LANGUAGES = [
+  ['en','English'],['hi','हिन्दी'],['mr','मराठी'],['ar','العربية'],['ur','اردو'],
+  ['es','Español'],['fr','Français'],['de','Deutsch'],['pt','Português'],['ru','Русский'],
+  ['zh','简体中文'],['ja','日本語'],['ko','한국어'],['bn','বাংলা'],['ta','தமிழ்'],
+  ['te','తెలుగు'],['kn','ಕನ್ನಡ'],['ml','മലയാളം'],['gu','ગુજરાતી'],['pa','ਪੰਜਾਬੀ'],
+] as const;
+export type Lang = typeof LANGUAGES[number][0];
+const RTL = new Set(['ar','ur']);
+type Dict = Record<string,string>;
+const en:Dict = { title:'Beacon — Incident Ops', signIn:'Sign in with a demo role:', refresh:'Refresh',
+  demoAlert:'Send demo alert', logout:'Log out', loading:'Loading… waking backend (free tier can take a minute)…',
+  noIncidents:'No incidents yet. Send a demo alert.', select:'Select an incident to see its evidence timeline, proposals and audit log.',
+  runTriage:'Run triage', propose:'Propose action', actionPh:'Proposed action', whyPh:'Why is this safe?',
+  search:'Search', runbooks:'Runbook search (RAG corpus)', evidence:'Evidence timeline', audit:'Audit log',
+  proposals:'Response proposals (human approval — never auto-executed)', sample:'Sample data mode — not live.',
+  signedIn:'Signed in as', theme:'Theme', language:'Language', fillBoth:'Please fill both action and rationale.',
+  enterQuery:'Enter a search query first.', approve:'Approve (admin)', reject:'Reject' };
+const T: Partial<Record<Lang,Dict>> = {
+  hi:{refresh:'रिफ्रेश',demoAlert:'डेमो अलर्ट भेजें',logout:'लॉग आउट',loading:'लोड हो रहा है…',search:'खोजें',runTriage:'ट्रायज चलाएं',propose:'कार्रवाई प्रस्तावित करें',signIn:'डेमो भूमिका से साइन इन करें:',noIncidents:'अभी कोई घटना नहीं। डेमो अलर्ट भेजें।',theme:'थीम',language:'भाषा'},
+  mr:{refresh:'रिफ्रेश',demoAlert:'डेमो अलर्ट पाठवा',logout:'लॉग आउट',loading:'लोड होत आहे…',search:'शोधा',runTriage:'ट्रायज चालवा',propose:'कृती सुचवा',signIn:'डेमो भूमिकेने साइन इन करा:',theme:'थीम',language:'भाषा'},
+  ar:{refresh:'تحديث',demoAlert:'إرسال تنبيه تجريبي',logout:'تسجيل الخروج',loading:'جارٍ التحميل…',search:'بحث',runTriage:'تشغيل الفرز',propose:'اقتراح إجراء',signIn:'سجّل الدخول بدور تجريبي:',theme:'المظهر',language:'اللغة'},
+  ur:{refresh:'ریفریش',demoAlert:'ڈیمو الرٹ بھیجیں',logout:'لاگ آؤٹ',loading:'لوڈ ہو رہا ہے…',search:'تلاش',runTriage:'ٹرائیج چلائیں',propose:'اقدام تجویز کریں',signIn:'ڈیمو کردار سے سائن ان کریں:',theme:'تھیم',language:'زبان'},
+  es:{refresh:'Actualizar',demoAlert:'Enviar alerta demo',logout:'Cerrar sesión',loading:'Cargando…',search:'Buscar',runTriage:'Ejecutar triaje',propose:'Proponer acción',theme:'Tema',language:'Idioma'},
+  fr:{refresh:'Actualiser',demoAlert:'Envoyer une alerte démo',logout:'Se déconnecter',loading:'Chargement…',search:'Rechercher',runTriage:'Lancer le triage',propose:'Proposer une action',theme:'Thème',language:'Langue'},
+  de:{refresh:'Aktualisieren',demoAlert:'Demo-Alarm senden',logout:'Abmelden',loading:'Laden…',search:'Suchen',runTriage:'Triage starten',propose:'Aktion vorschlagen',theme:'Design',language:'Sprache'},
+  pt:{refresh:'Atualizar',demoAlert:'Enviar alerta demo',logout:'Sair',loading:'Carregando…',search:'Pesquisar',runTriage:'Executar triagem',propose:'Propor ação',theme:'Tema',language:'Idioma'},
+  ru:{refresh:'Обновить',demoAlert:'Отправить демо-алерт',logout:'Выйти',loading:'Загрузка…',search:'Поиск',runTriage:'Запустить триаж',propose:'Предложить действие',theme:'Тема',language:'Язык'},
+  zh:{refresh:'刷新',demoAlert:'发送演示警报',logout:'退出',loading:'加载中…',search:'搜索',runTriage:'运行分诊',propose:'提出行动',theme:'主题',language:'语言'},
+  ja:{refresh:'更新',demoAlert:'デモアラート送信',logout:'ログアウト',loading:'読み込み中…',search:'検索',runTriage:'トリアージ実行',propose:'アクション提案',theme:'テーマ',language:'言語'},
+  ko:{refresh:'새로고침',demoAlert:'데모 알림 보내기',logout:'로그아웃',loading:'로딩 중…',search:'검색',runTriage:'트리아지 실행',propose:'조치 제안',theme:'테마',language:'언어'},
+  bn:{refresh:'রিফ্রেশ',demoAlert:'ডেমো সতর্কতা পাঠান',logout:'লগ আউট',loading:'লোড হচ্ছে…',search:'খুঁজুন',theme:'থিম',language:'ভাষা'},
+  ta:{refresh:'புதுப்பி',demoAlert:'டெமோ எச்சரிக்கை அனுப்பு',logout:'வெளியேறு',loading:'ஏற்றுகிறது…',search:'தேடு',theme:'தீம்',language:'மொழி'},
+  te:{refresh:'రిఫ్రెష్',demoAlert:'డెమో హెచ్చరిక పంపండి',logout:'లాగ్ అవుట్',loading:'లోడ్ అవుతోంది…',search:'వెతకండి',theme:'థీమ్',language:'భాష'},
+  kn:{refresh:'ರಿಫ್ರೆಶ್',demoAlert:'ಡೆಮೊ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಿ',logout:'ಲಾಗ್ ಔಟ್',loading:'ಲೋಡ್ ಆಗುತ್ತಿದೆ…',search:'ಹುಡುಕಿ',theme:'ಥೀಮ್',language:'ಭಾಷೆ'},
+  ml:{refresh:'പുതുക്കുക',demoAlert:'ഡെമോ അലേർട്ട് അയയ്ക്കുക',logout:'ലോഗ് ഔട്ട്',loading:'ലോഡ് ചെയ്യുന്നു…',search:'തിരയുക',theme:'തീം',language:'ഭാഷ'},
+  gu:{refresh:'રિફ્રેશ',demoAlert:'ડેમો એલર્ટ મોકલો',logout:'લોગ આઉટ',loading:'લોડ થઈ રહ્યું છે…',search:'શોધો',theme:'થીમ',language:'ભાષા'},
+  pa:{refresh:'ਰਿਫ੍ਰੈਸ਼',demoAlert:'ਡੈਮੋ ਅਲਰਟ ਭੇਜੋ',logout:'ਲੌਗ ਆਊਟ',loading:'ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…',search:'ਖੋਜੋ',theme:'ਥੀਮ',language:'ਭਾਸ਼ਾ'},
+};
+export function initialLang():Lang{
+  const s = localStorage.getItem('beacon-lang') as Lang|null;
+  return s && LANGUAGES.some(([c])=>c===s) ? s : 'en'; // English default, no device-locale switch
+}
+export function applyLang(l:Lang){
+  localStorage.setItem('beacon-lang',l);
+  document.documentElement.lang=l;
+  document.documentElement.dir = RTL.has(l)?'rtl':'ltr';
+}
+export const t = (l:Lang,k:string)=> T[l]?.[k] ?? en[k] ?? k;
+export type Theme = 'beacon'|'dark'|'system'|'day';
+export function initialTheme():Theme{
+  const s = localStorage.getItem('beacon-theme') as Theme|null;
+  return s && ['beacon','dark','system','day'].includes(s) ? s : 'beacon';
+}
+export function applyTheme(th:Theme){
+  localStorage.setItem('beacon-theme',th);
+  const dark = th==='beacon'||th==='dark'||(th==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark?'dark':'day';
+  document.documentElement.dataset.themeChoice = th;
+}

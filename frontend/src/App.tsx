@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { api, SAMPLE, setCredentials, currentUser, API_BASE,
+import { api, SAMPLE, setCredentials, clearCredentials, currentUser, API_BASE,
   type Incident, type IncidentDetail, type IncidentStatus, type Triage, type Citation, type AiStatus, type ObservabilitySummary } from './api';
+import { LANGUAGES, initialLang, applyLang, initialTheme, applyTheme, t, type Lang, type Theme } from './i18n';
 
 const sevColor: Record<string,string> = { CRITICAL:'bg-red-600', HIGH:'bg-orange-500', MEDIUM:'bg-yellow-500 text-black', LOW:'bg-sky-600' };
 const DEMO_USERS = [
@@ -19,11 +20,22 @@ export default function App(){
   const [aiStatus,setAiStatus] = useState<AiStatus|null>(null);
   const [rbQuery,setRbQuery] = useState(''); const [rbHits,setRbHits] = useState<Citation[]>([]);
   const [obs,setObs] = useState<ObservabilitySummary|null>(null);
+  const [lang,setLang] = useState<Lang>(initialLang());
+  const [theme,setTheme] = useState<Theme>(initialTheme());
+  const [busy,setBusy] = useState(false);
+  useEffect(()=>{ applyLang(lang); },[lang]);
+  useEffect(()=>{ applyTheme(theme); },[theme]);
+  const pickers = (<div className="flex gap-2 flex-wrap">
+    <label className="text-sm">🌐 <select aria-label={t(lang,'language')} className="bg-slate-800 border border-slate-600 rounded-lg px-2 py-2" value={lang} onChange={e=>setLang(e.target.value as Lang)}>{LANGUAGES.map(([c,n])=><option key={c} value={c}>{n}</option>)}</select></label>
+    <label className="text-sm">🎨 <select aria-label={t(lang,'theme')} className="bg-slate-800 border border-slate-600 rounded-lg px-2 py-2" value={theme} onChange={e=>setTheme(e.target.value as Theme)}><option value="beacon">Beacon</option><option value="dark">Dark</option><option value="system">System</option><option value="day">Day</option></select></label>
+  </div>);
 
   async function load(){
+    setBusy(true);
     try { setIncidents(await api.list()); setSampleMode(false); setError(''); }
     catch(e){ setIncidents(SAMPLE); setSampleMode(true);
       setError(`Backend unreachable at ${API_BASE} — showing labelled sample data. On Render's free tier the first request can take 30–60s while the service wakes; press Refresh. (${String(e).slice(0,120)})`); }
+    finally { setBusy(false); }
   }
   useEffect(()=>{ if(user){ load(); api.aiStatus().then(setAiStatus).catch(()=>{});
     api.observability().then(setObs).catch(()=>{}); } },[user]);
@@ -35,14 +47,16 @@ export default function App(){
     } catch(e){ setError(String(e)); }
   }
   async function act(fn:()=>Promise<unknown>){
+    if(busy) return; setBusy(true);
     try { await fn(); await load(); if(detail) setDetail(await api.detail(detail.incident.id)); }
     catch(e){ setError(String(e)); }
+    finally { setBusy(false); }
   }
   if(!user) return (
-    <main className="min-h-screen grid place-items-center p-6">
+    <main className="min-h-screen grid place-items-center p-4 sm:p-6"><div className="w-full max-w-3xl grid gap-6 justify-items-center">
       <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-2xl p-8">
         <h1 className="text-3xl font-bold">🔦 Beacon</h1>
-        <p className="text-slate-400 mt-2">AI Incident Response — ops console. Sign in with a demo role:</p>
+        <p className="text-slate-400 mt-2">AI Incident Response — ops console. {t(lang,'signIn')}</p><div className="mt-4">{pickers}</div>
         <div className="grid gap-3 mt-6">
           {DEMO_USERS.map(d=>(
             <button key={d.user} className="bg-amber-500 hover:bg-amber-400 text-black font-semibold rounded-lg py-3"
@@ -51,7 +65,7 @@ export default function App(){
         <p className="text-xs text-slate-500 mt-4">Demo passwords are documented in the README and changeable via environment variables. Production uses OIDC/JWT (profile <code>oidc</code>).</p>
       </div>
 
-      <section className="bg-slate-900 border border-slate-700 rounded-xl p-5 mt-6">
+      <section className="bg-slate-900 border border-slate-700 rounded-xl p-5 w-full max-w-3xl overflow-hidden">
         <h2 className="text-xl font-bold">MCP server (Phase 3)</h2>
         <p className="text-slate-400 text-sm mt-1">
           Beacon exposes incident tools to AI agents over MCP (Streamable HTTP).
@@ -78,21 +92,24 @@ export default function App(){
           mcpServers: { beacon: { url: `${API_BASE}/mcp`,
             headers: { Authorization: 'Bearer <BEACON_MCP_TOKEN>' } } }
         }, null, 2)}</pre>
-      </section>
+      </section></div>
     </main>);
   return (
-    <main className="max-w-6xl mx-auto p-6">
+    <main className="max-w-6xl mx-auto p-4 sm:p-6">
       <header className="flex flex-wrap items-center gap-4 justify-between">
         <div><h1 className="text-3xl font-bold">🔦 Beacon — Incident Ops</h1>
-        <p className="text-slate-400">Signed in as <b>{user}</b> · API: {API_BASE}</p></div>
-        <div className="flex gap-2">
+        <p className="text-slate-400">{t(lang,'signedIn')} <b>{user}</b> · API: {API_BASE}</p></div>
+        <div className="flex gap-2 flex-wrap items-center">{pickers}
+          <button disabled={busy} className="bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 disabled:opacity-50"
+            onClick={()=>{ load(); api.observability().then(setObs).catch(()=>{}); }}>{busy?t(lang,'loading'):t(lang,'refresh')}</button>
+          <button disabled={busy} className="bg-amber-500 text-black font-semibold rounded-lg px-4 py-2 disabled:opacity-50"
+            onClick={()=>act(()=>api.ingestDemo())}>{t(lang,'demoAlert')}</button>
           <button className="bg-slate-800 border border-slate-600 rounded-lg px-4 py-2"
-            onClick={()=>{ load(); api.observability().then(setObs).catch(()=>{}); }}>Refresh</button>
-          <button className="bg-amber-500 text-black font-semibold rounded-lg px-4 py-2"
-            onClick={()=>act(()=>api.ingestDemo())}>Send demo alert</button>
+            onClick={()=>{ clearCredentials(); setUser(''); setDetail(null); }}>{t(lang,'logout')}</button>
         </div>
       </header>
-      {sampleMode && <div className="mt-4 bg-yellow-900/40 border border-yellow-600 rounded-lg p-3">⚠️ Sample data mode — not live.</div>}
+      {busy && <div className="mt-4 bg-slate-800 border border-slate-600 rounded-lg p-3" role="status">{t(lang,'loading')}</div>}
+      {sampleMode && <div className="mt-4 bg-yellow-900/40 border border-yellow-600 rounded-lg p-3">⚠️ {t(lang,'sample')}</div>}
       {error && <div className="mt-4 bg-red-900/40 border border-red-600 rounded-lg p-3 text-sm">{error}</div>}
       <section className="grid md:grid-cols-2 gap-6 mt-6">
         <div className="grid gap-3 content-start">
@@ -107,10 +124,10 @@ export default function App(){
               <div className="font-semibold mt-2">{i.title}</div>
               <div className="text-xs text-slate-400">Opened {new Date(i.openedAt).toLocaleString()}</div>
             </button>))}
-          {incidents.length===0 && <p className="text-slate-400">No incidents yet. Send a demo alert.</p>}
+          {incidents.length===0 && <p className="text-slate-400">{t(lang,'noIncidents')}</p>}
         </div>
         <div className="bg-slate-900 border border-slate-700 rounded-xl p-5 content-start">
-          {!detail && <p className="text-slate-400">Select an incident to see its evidence timeline, proposals and audit log.</p>}
+          {!detail && <p className="text-slate-400">{t(lang,'select')}</p>}
           {detail && <>
             <h2 className="text-xl font-bold">{detail.incident.title}</h2>
             <div className="flex gap-2 mt-3 flex-wrap">
@@ -127,7 +144,7 @@ export default function App(){
             {aiStatus && <p className="text-xs text-slate-400 mb-2">Provider: {aiStatus.provider} · embeddings: {aiStatus.embeddingMode}</p>}
             <button className="bg-violet-600 hover:bg-violet-500 font-semibold rounded-lg px-4 py-2 text-sm"
               onClick={()=>act(async()=>{ setTriage(await api.triage(detail.incident.id)); })}>
-              Run triage</button>
+              {t(lang,'runTriage')}</button>
             {triage && <div className="bg-slate-800 rounded-lg p-4 text-sm mt-3 grid gap-2">
               <div><span className="px-2 py-0.5 rounded text-xs bg-violet-700">{triage.provider}</span>
                 <span className="ml-2 text-slate-400">suggested severity <b>{triage.suggestedSeverity}</b></span></div>
@@ -146,19 +163,19 @@ export default function App(){
                 <b>{p.action}</b> — {p.approvalState}<br/><span className="text-slate-400">{p.rationale}</span>
                 {p.reviewedBy && <><br/><span className="text-slate-400">Reviewed by {p.reviewedBy}</span></>}
                 {p.approvalState==='PENDING' && <div className="flex gap-2 mt-2">
-                  <button className="bg-green-600 rounded px-3 py-1" onClick={()=>act(()=>api.review(p.id,true))}>Approve (admin)</button>
-                  <button className="bg-red-700 rounded px-3 py-1" onClick={()=>act(()=>api.review(p.id,false))}>Reject</button>
+                  <button className="bg-green-600 rounded px-3 py-1" onClick={()=>act(()=>api.review(p.id,true))}>{t(lang,'approve')}</button>
+                  <button className="bg-red-700 rounded px-3 py-1" onClick={()=>act(()=>api.review(p.id,false))}>{t(lang,'reject')}</button>
                 </div>}
               </li>))}
             </ul>
             <div className="grid gap-2 mt-4">
-              <input className="bg-slate-800 border border-slate-600 rounded-lg p-2" placeholder="Proposed action"
+              <input className="bg-slate-800 border border-slate-600 rounded-lg p-2" aria-label={t(lang,'actionPh')} placeholder={t(lang,'actionPh')}
                 value={action} onChange={e=>setAction(e.target.value)} />
-              <input className="bg-slate-800 border border-slate-600 rounded-lg p-2" placeholder="Why is this safe?"
+              <input className="bg-slate-800 border border-slate-600 rounded-lg p-2" aria-label={t(lang,'whyPh')} placeholder={t(lang,'whyPh')}
                 value={rationale} onChange={e=>setRationale(e.target.value)} />
               <button className="bg-amber-500 text-black font-semibold rounded-lg py-2"
-                onClick={()=>act(async()=>{ await api.propose(detail.incident.id,action,rationale); setAction(''); setRationale(''); })}>
-                Propose action</button>
+                onClick={()=>{ if(!action.trim()||!rationale.trim()){ setError(t(lang,'fillBoth')); return; } act(async()=>{ await api.propose(detail.incident.id,action,rationale); setAction(''); setRationale(''); }); }}>
+                {t(lang,'propose')}</button>
             </div>
             <h3 className="font-bold mt-6 mb-2">Audit log</h3>
             <ul className="grid gap-1 text-sm text-slate-300">{detail.audit.map(a=>(
@@ -188,9 +205,9 @@ export default function App(){
         <p className="text-slate-400 text-sm mt-1">Search seeded runbooks by similarity. Hits show runbook + section citations.</p>
         <div className="flex gap-2 mt-3">
           <input className="flex-1 bg-slate-800 border border-slate-600 rounded-lg p-2"
-            placeholder="e.g. checkout latency p95" value={rbQuery} onChange={e=>setRbQuery(e.target.value)} />
+            aria-label={t(lang,'search')} placeholder="e.g. checkout latency p95" value={rbQuery} onChange={e=>setRbQuery(e.target.value)} />
           <button className="bg-amber-500 text-black font-semibold rounded-lg px-4 py-2"
-            onClick={()=>act(async()=>{ setRbHits(await api.runbookSearch(rbQuery)); })}>Search</button>
+            onClick={()=>{ if(!rbQuery.trim()){ setError(t(lang,'enterQuery')); return; } act(async()=>{ setRbHits(await api.runbookSearch(rbQuery)); }); }}>{t(lang,'search')}</button>
         </div>
         <ul className="grid gap-2 mt-3">{rbHits.map((c,i)=>(
           <li key={i} className="bg-slate-800 rounded-lg p-3 text-sm">

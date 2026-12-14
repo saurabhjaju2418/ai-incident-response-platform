@@ -19,10 +19,16 @@ let credentials = sessionStorage.getItem('beacon-auth') ?? '';
 export function setCredentials(user:string, pass:string){
   credentials = btoa(`${user}:${pass}`); sessionStorage.setItem('beacon-auth', credentials);
 }
-export function currentUser(){ try { return atob(credentials).split(':')[0]; } catch { return ''; } }
+export function currentUser(){ try { return credentials?atob(credentials).split(':')[0]:''; } catch { return ''; } }
+export function clearCredentials(){ credentials=''; sessionStorage.removeItem('beacon-auth'); }
 async function req<T>(path:string, init:RequestInit={}):Promise<T>{
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers:{
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 90000);
+  let res: Response;
+  try { res = await fetch(`${API_BASE}${path}`, { ...init, signal: ctrl.signal, headers:{
     'Content-Type':'application/json', ...(credentials?{Authorization:`Basic ${credentials}`}:{}), ...(init.headers??{}) }});
+  } catch(e){ throw new Error(ctrl.signal.aborted ? 'Backend did not respond in 90s (free-tier wake-up). Press Refresh.' : String(e)); }
+  finally { clearTimeout(timer); }
   if(!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0,160)}`);
   return res.json() as Promise<T>;
 }
