@@ -12,3 +12,7 @@ html[data-theme="day"] .bg-slate-700{background:#e3ded0!important}
 html[data-theme="day"] .text-slate-400,html[data-theme="day"] .text-slate-500,html[data-theme="day"] .text-slate-300{color:#4b5563!important}
 html[data-theme="day"] .border-slate-700,html[data-theme="day"] .border-slate-600{border-color:#d6d0bf!important}
 html[data-theme="day"] input,html[data-theme="day"] select{background:#fff!important;color:#17202b}
+
+/* Glass loader branding (Beacon amber, day theme aware) */
+.gl-tile,.gl{--gl-accent:#f59e0b}
+html[data-theme="day"] .gl-tile{color:#17202b}

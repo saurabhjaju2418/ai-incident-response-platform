@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, SAMPLE, setCredentials, clearCredentials, currentUser, API_BASE,
   type Incident, type IncidentDetail, type IncidentStatus, type Triage, type Citation, type AiStatus, type ObservabilitySummary } from './api';
 import { LANGUAGES, initialLang, applyLang, initialTheme, applyTheme, t, type Lang, type Theme } from './i18n';
+import GlassLoader from './GlassLoader';
 
 const sevColor: Record<string,string> = { CRITICAL:'bg-red-600', HIGH:'bg-orange-500', MEDIUM:'bg-yellow-500 text-black', LOW:'bg-sky-600' };
 const DEMO_USERS = [
@@ -101,14 +102,14 @@ export default function App(){
         <p className="text-slate-400">{t(lang,'signedIn')} <b>{user}</b> · API: {API_BASE}</p></div>
         <div className="flex gap-2 flex-wrap items-center">{pickers}
           <button disabled={busy} className="bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 disabled:opacity-50"
-            onClick={()=>{ load(); api.observability().then(setObs).catch(()=>{}); }}>{busy?t(lang,'loading'):t(lang,'refresh')}</button>
+            onClick={()=>{ load(); api.observability().then(setObs).catch(()=>{}); }}>{busy?<><GlassLoader small label={t(lang,'loading')} /> {t(lang,'loading')}</>:t(lang,'refresh')}</button>
           <button disabled={busy} className="bg-amber-500 text-black font-semibold rounded-lg px-4 py-2 disabled:opacity-50"
             onClick={()=>act(()=>api.ingestDemo())}>{t(lang,'demoAlert')}</button>
           <button className="bg-slate-800 border border-slate-600 rounded-lg px-4 py-2"
             onClick={()=>{ clearCredentials(); setUser(''); setDetail(null); }}>{t(lang,'logout')}</button>
         </div>
       </header>
-      {busy && <div className="mt-4 bg-slate-800 border border-slate-600 rounded-lg p-3" role="status">{t(lang,'loading')}</div>}
+      {busy && <div className="mt-4"><GlassLoader tile label={t(lang,'loading')} /></div>}
       {sampleMode && <div className="mt-4 bg-yellow-900/40 border border-yellow-600 rounded-lg p-3">⚠️ {t(lang,'sample')}</div>}
       {error && <div className="mt-4 bg-red-900/40 border border-red-600 rounded-lg p-3 text-sm">{error}</div>}
       <section className="grid md:grid-cols-2 gap-6 mt-6">
