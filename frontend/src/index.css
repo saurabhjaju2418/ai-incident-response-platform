@@ -16,3 +16,10 @@ html[data-theme="day"] input,html[data-theme="day"] select{background:#fff!impor
 /* Glass loader branding (Beacon amber, day theme aware) */
 .gl-tile,.gl{--gl-accent:#f59e0b}
 html[data-theme="day"] .gl-tile{color:#17202b}
+
+/* Optional gem accent pack: overrides amber accents when a gem is picked */
+html[data-gem] .bg-amber-500,html[data-gem] .bg-amber-400{background:var(--gem-accent)!important}
+html[data-gem] .text-amber-300{color:var(--gem-accent2)!important}
+html[data-gem] .border-amber-500{border-color:var(--gem-accent)!important}
+html[data-gem] button:focus-visible,html[data-gem] input:focus-visible,html[data-gem] select:focus-visible{outline-color:var(--gem-accent2)}
+html[data-gem] .gl-tile,html[data-gem] .gl{--gl-accent:var(--gem-accent)}

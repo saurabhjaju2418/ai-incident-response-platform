@@ -3,6 +3,7 @@ import { api, SAMPLE, setCredentials, clearCredentials, currentUser, API_BASE,
   type Incident, type IncidentDetail, type IncidentStatus, type Triage, type Citation, type AiStatus, type ObservabilitySummary } from './api';
 import { LANGUAGES, initialLang, applyLang, initialTheme, applyTheme, t, type Lang, type Theme } from './i18n';
 import GlassLoader from './GlassLoader';
+import { GEM_THEMES, applyGem, initialGem } from './gem-themes';
 
 const sevColor: Record<string,string> = { CRITICAL:'bg-red-600', HIGH:'bg-orange-500', MEDIUM:'bg-yellow-500 text-black', LOW:'bg-sky-600' };
 const DEMO_USERS = [
@@ -23,12 +24,15 @@ export default function App(){
   const [obs,setObs] = useState<ObservabilitySummary|null>(null);
   const [lang,setLang] = useState<Lang>(initialLang());
   const [theme,setTheme] = useState<Theme>(initialTheme());
+  const [gem,setGem] = useState<string>(initialGem());
   const [busy,setBusy] = useState(false);
   useEffect(()=>{ applyLang(lang); },[lang]);
   useEffect(()=>{ applyTheme(theme); },[theme]);
+  useEffect(()=>{ applyGem(gem); },[gem]);
   const pickers = (<div className="flex gap-2 flex-wrap">
     <label className="text-sm">🌐 <select aria-label={t(lang,'language')} className="bg-slate-800 border border-slate-600 rounded-lg px-2 py-2" value={lang} onChange={e=>setLang(e.target.value as Lang)}>{LANGUAGES.map(([c,n])=><option key={c} value={c}>{n}</option>)}</select></label>
     <label className="text-sm">🎨 <select aria-label={t(lang,'theme')} className="bg-slate-800 border border-slate-600 rounded-lg px-2 py-2" value={theme} onChange={e=>setTheme(e.target.value as Theme)}><option value="beacon">Beacon</option><option value="dark">Dark</option><option value="system">System</option><option value="day">Day</option></select></label>
+    <label className="text-sm">💎 <select aria-label="Gem theme" className="bg-slate-800 border border-slate-600 rounded-lg px-2 py-2" value={gem} onChange={e=>setGem(e.target.value)}><option value="default">Default</option>{GEM_THEMES.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
   </div>);
 
   async function load(){
