@@ -1,6 +1,6 @@
 # Render Blueprint: Spring Boot API (Docker) + PostgreSQL.
 # Deploy: Render Dashboard -> New -> Blueprint -> select this repo. Then set
-# CORS_ALLOWED_ORIGINS to the Netlify site URL and VITE_API_BASE_URL on Netlify to this service URL.
+# CORS_ALLOWED_ORIGINS lists the Cloudflare Pages + Netlify console origins; set VITE_API_BASE_URL on the frontend host to this service URL.
 # Free tier note: the web service sleeps after inactivity; first request can take 30-60s.
 services:
   - type: web
@@ -17,7 +17,7 @@ services:
       - key: DATABASE_PASSWORD
         fromDatabase: { name: beacon-db, property: password }
       - key: CORS_ALLOWED_ORIGINS
-        sync: false  # set to https://<your-site>.netlify.app after Netlify deploy
+        value: https://beacon-ctm.pages.dev,https://vaultfind.pages.dev,https://beacon-incident-console.netlify.app
       - key: BEACON_WEBHOOK_TOKEN
         generateValue: true
       # Public demo logins (documented in README; proposals never execute anything).

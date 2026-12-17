@@ -130,7 +130,16 @@ public class SecurityConfig {
     }
     private CorsConfigurationSource corsSource(){
         CorsConfiguration cfg=new CorsConfiguration();
-        cfg.setAllowedOrigins(Arrays.stream(corsOrigins.split(",")).map(String::trim).filter(s->!s.isBlank()).toList());
+        // Known production frontends are always allowed; CORS_ALLOWED_ORIGINS adds more.
+        // This keeps the Cloudflare Pages + Netlify consoles working even if the
+        // Render env var still holds only an older origin.
+        var origins=new LinkedHashSet<>(List.of(
+            "https://beacon-ctm.pages.dev",
+            "https://vaultfind.pages.dev",
+            "https://beacon-incident-console.netlify.app",
+            "http://localhost:5173","http://localhost:4173"));
+        Arrays.stream(corsOrigins.split(",")).map(String::trim).filter(s->!s.isBlank()).forEach(origins::add);
+        cfg.setAllowedOrigins(List.copyOf(origins));
         cfg.setAllowedMethods(List.of("GET","POST","PATCH","DELETE","OPTIONS"));
         cfg.setAllowedHeaders(List.of("Authorization","Content-Type","X-Webhook-Token","X-Correlation-Id",
             "Mcp-Session-Id","MCP-Protocol-Version","Last-Event-Id"));
