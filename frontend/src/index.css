@@ -4,7 +4,30 @@
 body{background:#0b0f14;color:#e6edf3;font-family:Inter,system-ui,sans-serif}
 button{min-height:44px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Motion (corporate): hover <100ms, press 120-180ms, card 200-350ms ease-out,
+   stagger capped so total entrance stays <500ms, exit is instant (no exit
+   animation holds content back). Transform/opacity only for spatial motion;
+   colour transitions are paint-only. No modal exists in this console.
+   Glass-loader spin stays linear: constant speed is correct for a spinner. */
+:root{--motion-hover:90ms;--motion-press:140ms;--motion-card:260ms;--motion-ease-out:cubic-bezier(.2,0,0,1)}
+body{transition:background-color var(--motion-card) var(--motion-ease-out),color var(--motion-card) var(--motion-ease-out)}
+button,select,input{transition:background-color var(--motion-hover) var(--motion-ease-out),border-color var(--motion-hover) var(--motion-ease-out),color var(--motion-hover) var(--motion-ease-out),opacity var(--motion-hover) var(--motion-ease-out),transform var(--motion-press) var(--motion-ease-out)}
+button:active:not(:disabled){transform:translateY(1px) scale(.99)}
+/* Incident cards are the only rounded-xl buttons */
+button.rounded-xl{transition:border-color var(--motion-hover) var(--motion-ease-out),transform var(--motion-card) var(--motion-ease-out)}
+button.rounded-xl:hover{transform:translateY(-2px)}
+button.rounded-xl:active{transform:translateY(0) scale(.995);transition-duration:var(--motion-press)}
+@keyframes beacon-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+main>header,main section{animation:beacon-rise 280ms var(--motion-ease-out) backwards}
+main section:nth-of-type(2){animation-delay:60ms}
+main section:nth-of-type(3){animation-delay:120ms}
+main section:nth-of-type(n+4){animation-delay:180ms}
+button.rounded-xl{animation:beacon-rise var(--motion-card) var(--motion-ease-out) backwards}
+button.rounded-xl:nth-child(2){animation-delay:40ms}
+button.rounded-xl:nth-child(3){animation-delay:80ms}
+button.rounded-xl:nth-child(4){animation-delay:120ms}
+button.rounded-xl:nth-child(n+5){animation-delay:160ms}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}button:active,button.rounded-xl:hover{transform:none!important}}
 html[data-theme="day"] body{background:#f6f4ee;color:#17202b}
 html[data-theme="day"] .bg-slate-900,html[data-theme="day"] .bg-slate-800{background:#fff!important}
 html[data-theme="day"] .bg-slate-950{background:#ece8dd!important}
