@@ -9,13 +9,25 @@ export type Lang = typeof LANGUAGES[number][0];
 const RTL = new Set(['ar','ur']);
 type Dict = Record<string,string>;
 const en:Dict = { title:'Beacon — Incident Ops', signIn:'Sign in with a demo role:', refresh:'Refresh',
-  demoAlert:'Send demo alert', logout:'Log out', loading:'Loading… waking backend (free tier can take a minute)…',
+  demoAlert:'Send demo alert', logout:'Log out', loading:'Loading… waking backend (free tier cold start can take up to ~2 minutes)…',
   noIncidents:'No incidents yet. Send a demo alert.', select:'Select an incident to see its evidence timeline, proposals and audit log.',
   runTriage:'Run triage', propose:'Propose action', actionPh:'Proposed action', whyPh:'Why is this safe?',
   search:'Search', runbooks:'Runbook search (RAG corpus)', evidence:'Evidence timeline', audit:'Audit log',
   proposals:'Response proposals (human approval — never auto-executed)', sample:'Sample data mode — not live.',
-  signedIn:'Signed in as', theme:'Theme', language:'Language', fillBoth:'Please fill both action and rationale.',
-  enterQuery:'Enter a search query first.', approve:'Approve (admin)', reject:'Reject' };
+  signedIn:'Signed in as', theme:'Theme', language:'Language', fillBoth:'Fill both fields above — the proposed action and why it is safe — to enable Propose.',
+  enterQuery:'Type a runbook search query above (e.g. checkout latency) to enable Search.', approve:'Approve (admin)', reject:'Reject', done:'Done ✓', display:'Language & theme',
+  back:'Back to incidents', selected:'Selected', progress:'Incident progress',
+  stepTriage:'Triage', stepProposal:'Proposal', stepApprove:'Approve / reject',
+  busyReason:'Working… buttons re-enable when this finishes. First request after idle can take up to ~2 minutes while the backend wakes.',
+  sampleReason:'Sample data cannot be opened — press Refresh and wait for the backend to wake (up to ~2 minutes), then select a live incident.',
+  adminOnly:'Admin only — log out and sign in as Admin (can approve) to approve or reject.',
+  responderOnly:'Read-only role — log out and sign in as Responder or Admin to do this.',
+  errorFix:'Check you are signed in with a role that can do this, wait for the backend to wake (up to ~2 minutes after idle), then press Refresh and try again.',
+  noProposals:'No proposals yet — run triage above, or propose an action in the form below.',
+  noEvidence:'No evidence yet — new evidence appears here as alerts arrive; press Refresh to check again.',
+  noAudit:'No audit entries yet — actions you take on this incident will be recorded here.',
+  noHits:'No runbook hits — try different words, e.g. a symptom like “latency” or “timeout”, then search again.',
+  triageHint:'No triage yet — run triage to get a summary, probable cause and suggested actions.' };
 const T: Partial<Record<Lang,Dict>> = {
   hi:{refresh:'रिफ्रेश',demoAlert:'डेमो अलर्ट भेजें',logout:'लॉग आउट',loading:'लोड हो रहा है…',search:'खोजें',runTriage:'ट्रायज चलाएं',propose:'कार्रवाई प्रस्तावित करें',signIn:'डेमो भूमिका से साइन इन करें:',noIncidents:'अभी कोई घटना नहीं। डेमो अलर्ट भेजें।',theme:'थीम',language:'भाषा'},
   mr:{refresh:'रिफ्रेश',demoAlert:'डेमो अलर्ट पाठवा',logout:'लॉग आउट',loading:'लोड होत आहे…',search:'शोधा',runTriage:'ट्रायज चालवा',propose:'कृती सुचवा',signIn:'डेमो भूमिकेने साइन इन करा:',theme:'थीम',language:'भाषा'},

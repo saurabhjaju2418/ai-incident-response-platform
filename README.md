@@ -197,7 +197,7 @@ OpenAPI at `/swagger-ui.html`.
 
 ## Boundaries
 
-No Kafka, no runbook execution — approval is a recorded human decision only, and AI suggestions never auto-execute. The live demo currently runs the labelled local fallback until an `OPENAI_API_KEY` is set on Render; Grafana/Prometheus are local-profile only (not hosted), tracing exports nothing until an OTLP endpoint is configured, and Render's free tier sleeps after inactivity (first request ~50s). Demo passwords are public by design — change them for any non-demo use. See [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md).
+No Kafka, no runbook execution — approval is a recorded human decision only, and AI suggestions never auto-execute. The live demo currently runs the labelled local fallback until an `OPENAI_API_KEY` is set on Render; Grafana/Prometheus are local-profile only (not hosted), tracing exports nothing until an OTLP endpoint is configured, and Render's free tier sleeps after inactivity (first request can take up to ~2 minutes while it wakes). Demo passwords are public by design — change them for any non-demo use. See [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
