@@ -10,7 +10,7 @@ Java 25 · Spring Boot 4.2 · Spring AI 2.1 · PostgreSQL · React 19 · Netlify
 
 **Status: ✅ v1.0.0 — all 4 phases shipped and live** (see [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md)). Phase 2 adds Spring AI triage with runbook RAG citations behind human approval. Phase 3 adds an authenticated MCP server (Streamable HTTP at `/mcp`) exposing incident tools to AI agents behind the same human gate. Phase 4 adds observability (Prometheus metrics, OpenTelemetry tracing wiring, correlation IDs), an alert-storm demo, and hardening. With no AI provider key configured, triage runs a deterministic local fallback and labels itself honestly — it never fakes LLM output.
 
-**🚀 Live demo:** [beacon-incident-console.netlify.app](https://beacon-incident-console.netlify.app) — sign in with `admin` / `demo-admin`. Backend: [beacon-api-2vo2.onrender.com](https://beacon-api-2vo2.onrender.com) (Render free tier; first request can take ~50 seconds while it wakes).
+**🚀 Live demo:** [beacon-ctm.pages.dev](https://beacon-ctm.pages.dev) — sign in with `admin` / `demo-admin`. Backend: [beacon-api-2vo2.onrender.com](https://beacon-api-2vo2.onrender.com) (Render free tier; first request can take ~50 seconds while it wakes).
 
 </div>
 
@@ -141,7 +141,7 @@ curl -X POST http://localhost:8080/api/alerts \
 
 | Piece | URL |
 |---|---|
-| React ops console (Netlify) | https://beacon-incident-console.netlify.app |
+| React ops console (Cloudflare Pages) | https://beacon-ctm.pages.dev |
 | Spring Boot API (Render free tier) | https://beacon-api-2vo2.onrender.com |
 | Health | https://beacon-api-2vo2.onrender.com/actuator/health |
 
