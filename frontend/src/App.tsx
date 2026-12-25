@@ -3,6 +3,7 @@ import { api, SAMPLE, setCredentials, clearCredentials, currentUser, API_BASE,
   type Incident, type IncidentDetail, type IncidentStatus, type Triage, type Citation, type AiStatus, type ObservabilitySummary } from './api';
 import { LANGUAGES, initialLang, applyLang, initialTheme, applyTheme, t, type Lang, type Theme } from './i18n';
 import GlassLoader from './GlassLoader';
+import HelpSection from './HelpSection';
 import { GEM_THEMES, applyGem, initialGem } from './gem-themes';
 
 const sevColor: Record<string,string> = { CRITICAL:'bg-red-600 text-white', HIGH:'bg-orange-500 text-black', MEDIUM:'bg-yellow-500 text-black', LOW:'bg-sky-600 text-black' };
@@ -110,6 +111,8 @@ export default function App(){
         <p className="text-xs text-slate-500 mt-4">Demo passwords are documented in the README and changeable via environment variables. Production uses OIDC/JWT (profile <code>oidc</code>).</p>
       </div>
 
+      <HelpSection lang={lang} />
+
       <section className="bg-slate-900 border border-slate-700 rounded-xl p-5 w-full max-w-3xl overflow-hidden">
         <h2 className="text-xl font-bold">MCP server (Phase 3)</h2>
         <p className="text-slate-400 text-sm mt-1">
@@ -160,6 +163,7 @@ export default function App(){
       {notice && !busy && <div key={noticeSeq} role="status" aria-live="polite" className="pulse-confirm mt-4 bg-green-900/40 border border-green-600 rounded-lg p-3">{notice}</div>}
       {sampleMode && <div className="mt-4 bg-yellow-900/40 border border-yellow-600 rounded-lg p-3">⚠️ {t(lang,'sample')}</div>}
       {error && <div role="alert" className="mt-4 bg-red-900/40 border border-red-600 rounded-lg p-3 text-sm">{error}</div>}
+      <HelpSection lang={lang} />
       <section className="grid md:grid-cols-2 gap-6 mt-6">
         <div className="grid gap-3 content-start">
           {incidents.map(i=>(

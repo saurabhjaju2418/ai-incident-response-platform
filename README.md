@@ -16,6 +16,52 @@ Java 25 · Spring Boot 4.2 · Spring AI 2.1 · PostgreSQL · React 19 · Netlify
 
 Beacon accepts alert events, correlates repeats into incidents, keeps an evidence timeline, and records response proposals behind a human approval step. **Approval is recorded, never auto-executed.**
 
+## In simple words (no technical background needed)
+
+**What is Beacon for?** When a website or app breaks, the team that runs it
+can receive many warning messages (alerts) at once — often the same warning
+repeated again and again. Beacon groups repeated warnings about the same
+problem into one clear case, called an **incident**, keeps a timeline of what
+happened, suggests fixes, and lets a person approve or reject each suggestion.
+Nothing is ever fixed automatically: approving only records the human
+decision, and a person still does the fix.
+
+**Who uses it?**
+
+- **Admin** — approves or rejects suggested fixes.
+- **Responder** — investigates an incident and suggests fixes.
+- **Viewer** — can look at everything, but cannot change anything.
+
+**How to use the live demo, step by step:**
+
+1. Open [beacon-ctm.pages.dev](https://beacon-ctm.pages.dev) and sign in with a
+   demo role (pick **Admin** if you want to try approving). The free demo
+   server may need 2–3 minutes to wake up; until it answers, the screen shows
+   clearly labelled sample data, which is not live.
+2. Press **Send demo alert** to create a practice problem.
+3. Click the incident card to open it and read its evidence timeline.
+4. Press **Run triage** for a simple summary, the likely cause, and suggested
+   fixes — or write your own suggested action and why it is safe.
+5. As Admin, press **Approve** or **Reject**. The decision is recorded in the
+   audit log; nothing runs by itself.
+
+**One example:** the checkout page of a shop becomes very slow at night and
+the monitoring system sends the same “checkout is slow” warning 25 times.
+Beacon shows **one** incident, not 25 separate problems. A Responder runs
+triage and gets suggested fixes with references to the team guidebooks
+(runbooks). The Admin approves one, the team applies it themselves, and the
+whole story stays in the audit log for later checking.
+
+**What happens in the background, in simple words:** each incoming warning is
+checked against problems Beacon already knows; repeats are added to the same
+incident instead of starting a new one, and a serious warning can raise the
+incident’s importance level. Triage reads the guidebooks and suggests fixes
+with references. If no AI service is connected, Beacon uses simple built-in
+rules and labels that honestly — it never pretends an AI answered.
+
+The same guide is inside the app: open **Help — what is Beacon, in simple
+words** on the sign-in screen or at the top of the console.
+
 ## What's built (v1.0.0 — Phases 1–4)
 
 - **Alert ingestion webhook** — `POST /api/alerts`, validation, fingerprint correlation (normalized source+title), severity elevation, reopening resolved incidents, idempotent retries via `externalId`, optional `X-Webhook-Token` auth
@@ -204,6 +250,10 @@ No Kafka, no runbook execution — approval is a recorded human decision only, a
 MIT. See [LICENSE](LICENSE).
 
 ## API versioning
+
+In simple words: software that talks to Beacon uses addresses starting with
+`/api/v1` — version 1 of the connection rules. The older `/api` addresses
+still work, so existing tools do not break; new tools should use `/api/v1`.
 
 All HTTP APIs are versioned in the URL path. The canonical base is **`/api/v1`**
 (e.g. `POST /api/v1/alerts`, `GET /api/v1/incidents`, `GET /api/v1/observability/summary`).
