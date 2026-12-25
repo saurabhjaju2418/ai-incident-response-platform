@@ -20,7 +20,7 @@ services:
     depends_on: { postgres: { condition: service_healthy } }
   frontend:
     build: { context: ./frontend, args: { VITE_API_BASE_URL: http://localhost:8080 } }
-    ports: ["3000:80"]
+    ports: ["3000:8080"]  # frontend image is unprivileged nginx on 8080; see docker-compose.yml (documented file)
     depends_on: [api]
   # Phase 4 local observability (opt-in): docker compose --profile observability up
   # Prometheus scrapes the API's ADMIN-only /actuator/prometheus with the demo
