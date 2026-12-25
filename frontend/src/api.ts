@@ -15,22 +15,25 @@ export interface Triage { id:string; incidentId:string; summary:string; probable
 export interface AiStatus { providerConfigured:boolean; provider:string; embeddingMode:string }
 export interface ObservabilitySummary { version:string; providerConfigured:boolean; provider:string;
   embeddingMode:string; counters:Record<string,number> }
-let credentials = sessionStorage.getItem('beacon-auth') ?? '';
+let credentials = ''; try { credentials = sessionStorage.getItem('beacon-auth') ?? ''; } catch { /* storage blocked: session-only login still works in memory */ }
 export function setCredentials(user:string, pass:string){
-  credentials = btoa(`${user}:${pass}`); sessionStorage.setItem('beacon-auth', credentials);
+  credentials = btoa(`${user}:${pass}`); try { sessionStorage.setItem('beacon-auth', credentials); } catch { /* in-memory only */ }
 }
 export function currentUser(){ try { return credentials?atob(credentials).split(':')[0]:''; } catch { return ''; } }
-export function clearCredentials(){ credentials=''; sessionStorage.removeItem('beacon-auth'); }
+export function clearCredentials(){ credentials=''; try { sessionStorage.removeItem('beacon-auth'); } catch { /* ignore */ } }
 async function req<T>(path:string, init:RequestInit={}):Promise<T>{
   const ctrl = new AbortController();
-  const timer = setTimeout(()=>ctrl.abort(), 90000);
+  const timer = setTimeout(()=>ctrl.abort(), 150000); // observed cold wake >90s; 150s covers 2-3 min copy
   let res: Response;
   try { res = await fetch(`${API_BASE}${path}`, { ...init, signal: ctrl.signal, headers:{
     'Content-Type':'application/json', ...(credentials?{Authorization:`Basic ${credentials}`}:{}), ...(init.headers??{}) }});
-  } catch(e){ throw new Error(ctrl.signal.aborted ? 'Backend did not respond in 90s (free-tier wake-up). Press Refresh.' : String(e)); }
+  } catch(e){ throw new Error(ctrl.signal.aborted ? 'Backend did not respond in 150s (free-tier wake-up). Press Refresh.' : String(e)); }
   finally { clearTimeout(timer); }
-  if(!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0,160)}`);
-  return res.json() as Promise<T>;
+  const text = await res.text();
+  if(!res.ok){ let detail=text.slice(0,160);
+    try { const j=JSON.parse(text); if(j && typeof j.error==='string' && j.error!=='Bad Request' && j.error!=='Forbidden') detail=j.error; } catch { /* plain text */ }
+    throw new Error(`${res.status} ${detail}`); }
+  return (text ? JSON.parse(text) : null) as T;
 }
 export const api = {
   list: () => req<Incident[]>('/api/incidents'),

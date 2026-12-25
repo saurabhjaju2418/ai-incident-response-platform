@@ -105,3 +105,8 @@ html[data-theme="day"] .stepper li.is-current{color:#92400e}
 main p{max-width:70ch}
 .detail-panel li{max-width:72ch}
 button:disabled{cursor:not-allowed}
+/* Pass-2 mobile/overflow + gem contrast */
+input{min-width:0}
+code,pre{overflow-wrap:anywhere}
+.incident-card,.detail-panel li,.smap-row-main{min-width:0;overflow-wrap:anywhere}
+html[data-gem] .bg-amber-500,html[data-gem] .bg-amber-400{color:var(--gem-on,#000)!important}

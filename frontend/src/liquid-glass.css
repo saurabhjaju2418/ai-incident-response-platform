@@ -22,7 +22,7 @@ html[data-theme="day"]{
   --glass-border:rgba(255,255,255,.65);
   --glass-highlight:rgba(255,255,255,.9);
   --glass-shadow:0 18px 44px rgba(71,52,16,.22),inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 rgba(120,90,30,.10);
-  --glass-text:#14202e; --glass-muted:#334155;
+  --glass-text:#14202e; --glass-muted:#1e293b;
 }
 /* Vivid backdrop: layered original gradients (amber beacon light, teal,
    violet, rose) over a deep base — visible through every glass surface. */
