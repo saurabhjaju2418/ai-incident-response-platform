@@ -11,7 +11,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
-@RestController @RequestMapping("/api") @Validated
+@RestController @RequestMapping({"/api/v1","/api"}) @Validated // canonical /api/v1; unversioned /api kept as backward-compatible alias
 @Tag(name="AI triage", description="Phase 2: runbook RAG citations + triage suggestions behind human approval")
 public class TriageController {
     private final TriageService triage;

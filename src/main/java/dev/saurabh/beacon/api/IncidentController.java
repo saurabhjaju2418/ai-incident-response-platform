@@ -9,7 +9,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
-@RestController @RequestMapping("/api") @Tag(name="Incidents", description="Alert ingestion, incidents, evidence, proposals and audit")
+@RestController @RequestMapping({"/api/v1","/api"}) @Tag(name="Incidents", description="Alert ingestion, incidents, evidence, proposals and audit")
 public class IncidentController {
     private final IncidentService service;
     public IncidentController(IncidentService service){ this.service=service; }

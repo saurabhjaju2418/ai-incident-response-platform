@@ -13,7 +13,7 @@ import java.util.Map;
  * Safe for VIEWER+ (no secrets, no raw metrics dump). The full Prometheus
  * scrape endpoint /actuator/prometheus is ADMIN-only; health stays public.
  */
-@RestController @RequestMapping("/api/observability")
+@RestController @RequestMapping({"/api/v1/observability","/api/observability"}) // canonical v1; legacy alias
 @Tag(name="Observability", description="Phase 4: metrics summary for the console (full Prometheus endpoint is ADMIN-only)")
 public class ObservabilityController {
     private final BeaconMetrics metrics;

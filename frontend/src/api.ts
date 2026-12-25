@@ -36,20 +36,20 @@ async function req<T>(path:string, init:RequestInit={}):Promise<T>{
   return (text ? JSON.parse(text) : null) as T;
 }
 export const api = {
-  list: () => req<Incident[]>('/api/incidents'),
-  detail: (id:string) => req<IncidentDetail>(`/api/incidents/${id}`),
+  list: () => req<Incident[]>('/api/v1/incidents'),
+  detail: (id:string) => req<IncidentDetail>(`/api/v1/incidents/${id}`),
   setStatus: (id:string,status:IncidentStatus) =>
-    req<Incident>(`/api/incidents/${id}/status`,{method:'PATCH',body:JSON.stringify({status})}),
+    req<Incident>(`/api/v1/incidents/${id}/status`,{method:'PATCH',body:JSON.stringify({status})}),
   propose: (id:string,action:string,rationale:string) =>
-    req<Proposal>(`/api/incidents/${id}/proposals`,{method:'POST',body:JSON.stringify({action,rationale})}),
+    req<Proposal>(`/api/v1/incidents/${id}/proposals`,{method:'POST',body:JSON.stringify({action,rationale})}),
   review: (id:string,approve:boolean) =>
-    req<Proposal>(`/api/proposals/${id}/review`,{method:'POST',body:JSON.stringify({approve})}),
-  triage: (id:string) => req<Triage>(`/api/incidents/${id}/triage`,{method:'POST'}),
-  triageHistory: (id:string) => req<Triage[]>(`/api/incidents/${id}/triage`),
-  runbookSearch: (q:string) => req<Citation[]>(`/api/runbooks/search?q=${encodeURIComponent(q)}&limit=5`),
-  aiStatus: () => req<AiStatus>('/api/ai/status'),
-  observability: () => req<ObservabilitySummary>('/api/observability/summary'),
-  ingestDemo: () => req<Incident>('/api/alerts',{method:'POST',body:JSON.stringify({
+    req<Proposal>(`/api/v1/proposals/${id}/review`,{method:'POST',body:JSON.stringify({approve})}),
+  triage: (id:string) => req<Triage>(`/api/v1/incidents/${id}/triage`,{method:'POST'}),
+  triageHistory: (id:string) => req<Triage[]>(`/api/v1/incidents/${id}/triage`),
+  runbookSearch: (q:string) => req<Citation[]>(`/api/v1/runbooks/search?q=${encodeURIComponent(q)}&limit=5`),
+  aiStatus: () => req<AiStatus>('/api/v1/ai/status'),
+  observability: () => req<ObservabilitySummary>('/api/v1/observability/summary'),
+  ingestDemo: () => req<Incident>('/api/v1/alerts',{method:'POST',body:JSON.stringify({
     title:'Demo alert from console', source:'console', summary:'Sent from the Beacon ops console demo button.',
     severity:'MEDIUM', occurredAt:new Date().toISOString(), externalId:`console-${Date.now()}`})}),
 };

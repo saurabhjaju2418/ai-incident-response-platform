@@ -202,3 +202,12 @@ No Kafka, no runbook execution — approval is a recorded human decision only, a
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## API versioning
+
+All HTTP APIs are versioned in the URL path. The canonical base is **`/api/v1`**
+(e.g. `POST /api/v1/alerts`, `GET /api/v1/incidents`, `GET /api/v1/observability/summary`).
+The older unversioned `/api/...` routes remain as a **backward-compatible alias** so existing
+webhooks and clients keep working; new integrations must use `/api/v1`. Breaking changes will
+ship as `/api/v2` alongside v1, never by silently changing v1 behaviour. Role rules are identical
+on both prefixes.

@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 /**
  * Phase 4 business metrics (Micrometer). Exposed at /actuator/prometheus
- * (ADMIN only) and summarised for the console at /api/observability/summary.
+ * (ADMIN only) and summarised for the console at /api/v1/observability/summary (legacy /api/observability/summary alias kept).
  * Prometheus names: beacon_alerts_ingested_total, beacon_incidents_total,
  * beacon_triage_runs_total, beacon_mcp_tool_calls_total,
  * beacon_proposals_total, beacon_proposals_reviewed_total.

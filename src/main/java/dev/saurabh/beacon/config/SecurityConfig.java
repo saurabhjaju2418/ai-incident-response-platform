@@ -78,11 +78,11 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health","/actuator/info","/swagger-ui/**","/swagger-ui.html","/v3/api-docs/**").permitAll()
                 // Phase 4: full metrics scrape is ADMIN-only; health/info stay public.
                 .requestMatchers("/actuator/prometheus","/actuator/metrics","/actuator/metrics/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.POST,"/api/alerts").hasAnyRole("RESPONDER","ADMIN","WEBHOOK")
-                .requestMatchers(HttpMethod.POST,"/api/proposals/*/review").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PATCH,"/api/incidents/*/status").hasAnyRole("RESPONDER","ADMIN")
-                .requestMatchers(HttpMethod.POST,"/api/incidents/*/proposals").hasAnyRole("RESPONDER","ADMIN")
-                .requestMatchers(HttpMethod.POST,"/api/incidents/*/triage").hasAnyRole("RESPONDER","ADMIN")
+                .requestMatchers(HttpMethod.POST,"/api/v1/alerts","/api/alerts").hasAnyRole("RESPONDER","ADMIN","WEBHOOK")
+                .requestMatchers(HttpMethod.POST,"/api/v1/proposals/*/review","/api/proposals/*/review").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH,"/api/v1/incidents/*/status","/api/incidents/*/status").hasAnyRole("RESPONDER","ADMIN")
+                .requestMatchers(HttpMethod.POST,"/api/v1/incidents/*/proposals","/api/incidents/*/proposals").hasAnyRole("RESPONDER","ADMIN")
+                .requestMatchers(HttpMethod.POST,"/api/v1/incidents/*/triage","/api/incidents/*/triage").hasAnyRole("RESPONDER","ADMIN")
                 .requestMatchers(HttpMethod.GET,"/api/**").hasAnyRole("VIEWER","RESPONDER","ADMIN")
                 .requestMatchers("/mcp","/mcp/**").hasAnyRole("VIEWER","RESPONDER","ADMIN")
                 .anyRequest().authenticated());
@@ -91,7 +91,7 @@ public class SecurityConfig {
         return new GenericFilter(){
             public void doFilter(ServletRequest req,ServletResponse res,FilterChain chain) throws IOException,ServletException{
                 HttpServletRequest r=(HttpServletRequest)req;
-                if(!webhookToken.isBlank() && "POST".equals(r.getMethod()) && "/api/alerts".equals(r.getRequestURI())
+                if(!webhookToken.isBlank() && "POST".equals(r.getMethod()) && ("/api/v1/alerts".equals(r.getRequestURI()) || "/api/alerts".equals(r.getRequestURI()))
                         && webhookToken.equals(r.getHeader("X-Webhook-Token"))){
                     var auth=new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
                         "webhook",null,List.of(new SimpleGrantedAuthority("ROLE_WEBHOOK")));
