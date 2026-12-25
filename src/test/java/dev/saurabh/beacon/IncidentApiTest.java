@@ -76,6 +76,21 @@ class IncidentApiTest {
         var m=java.util.regex.Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
         if(!m.find()) throw new AssertionError("no id in "+json); return m.group(1);
     }
+    @Test void listIsPaginatedAndCapped() throws Exception {
+        mvc.perform(post("/api/alerts").header("X-Webhook-Token","test-webhook-token")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"title\":\"Pagination probe\",\"source\":\"probe\",\"summary\":\"x\",\"severity\":\"LOW\",\"occurredAt\":\"2026-12-13T08:00:00Z\",\"externalId\":\"t-page-1\"}"))
+            .andExpect(status().isAccepted());
+        // size=1 returns exactly one row, with its evidence count filled in
+        mvc.perform(get("/api/incidents?page=0&size=1").with(httpBasic("viewer","demo-viewer")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].evidenceCount").isNumber());
+        // oversized size is clamped, not an error; no params still works (old clients)
+        mvc.perform(get("/api/incidents?size=100000").with(httpBasic("viewer","demo-viewer")))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/incidents").with(httpBasic("viewer","demo-viewer")))
+            .andExpect(status().isOk());
+    }
     @Test void healthIsPublic() throws Exception {
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
     }

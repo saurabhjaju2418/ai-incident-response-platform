@@ -56,8 +56,7 @@ public class BeaconMcpTools {
             @McpToolParam(description = "Maximum incidents to return (1-100, default 20)", required = false) Integer limit) {
         guard("list_incidents", null);
         int n = limit == null ? 20 : Math.max(1, Math.min(limit, 100));
-        List<IncidentView> all = incidents.list();
-        return all.size() <= n ? all : all.subList(0, n);
+        return incidents.list(0, n);
     }
 
     @McpTool(name = "get_incident",

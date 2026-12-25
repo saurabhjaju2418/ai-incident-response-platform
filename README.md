@@ -241,6 +241,19 @@ RBAC: VIEWER < RESPONDER < ADMIN (approve). Approval records the human
 decision only — nothing auto-executes. Backend + DB on Render (Docker);
 OpenAPI at `/swagger-ui.html`.
 
+## Database backup (do this before the free DB expires)
+
+Beacon, Project 3 and Project 4 share one free Render database (`beacon-db`).
+One command makes a private copy of the whole database; full plain-English
+guide, restore steps and a test-restore recipe: [docs/BACKUP.md](docs/BACKUP.md).
+
+```bash
+DATABASE_URL='postgresql://...' bash scripts/backup-beacon-db.sh   # URL from Render dashboard, never commit it
+```
+
+List endpoints are capped: `GET /api/incidents` returns at most 100 rows
+(same JSON array as before); use `?page=0&size=20` to page through.
+
 ## Boundaries
 
 No Kafka, no runbook execution — approval is a recorded human decision only, and AI suggestions never auto-execute. The live demo currently runs the labelled local fallback until an `OPENAI_API_KEY` is set on Render; Grafana/Prometheus are local-profile only (not hosted), tracing exports nothing until an OTLP endpoint is configured, and Render's free tier sleeps after inactivity (first request can take up to ~2 minutes while it wakes). Demo passwords are public by design — change them for any non-demo use. See [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md).

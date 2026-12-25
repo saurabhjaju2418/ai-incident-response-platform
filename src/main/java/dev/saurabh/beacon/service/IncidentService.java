@@ -4,6 +4,7 @@ import dev.saurabh.beacon.domain.*;
 import dev.saurabh.beacon.observability.BeaconMetrics;
 import dev.saurabh.beacon.repo.*;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
@@ -45,11 +46,24 @@ public class IncidentService {
         if(created[0]) metrics.incidentCreated();
         return IncidentView.of(incident, evidence.countByIncidentId(incident.getId()));
     }
+    /** Backward-compatible capped list: same JSON array shape as before.
+        No params = first page, max 100. ?page=0&size=20 pages through;
+        size is clamped to 1..100, page to >= 0, so one call can never
+        pull the whole table. Evidence counts come from ONE grouped query
+        for the page (no per-row N+1). */
     @Transactional(readOnly=true)
-    public List<IncidentView> list(){
-        return incidents.findAllByOrderByOpenedAtDesc().stream()
-            .map(i -> IncidentView.of(i, evidence.countByIncidentId(i.getId()))).toList();
+    public List<IncidentView> list(int page, int size){
+        int p = Math.max(0, page);
+        int s = Math.max(1, Math.min(size, 100));
+        List<Incident> rows = incidents.findAllByOrderByOpenedAtDesc(PageRequest.of(p, s)).getContent();
+        if (rows.isEmpty()) return List.of();
+        Map<UUID, Long> counts = new HashMap<>();
+        for (Object[] row : evidence.countByIncidentIds(rows.stream().map(Incident::getId).toList()))
+            counts.put((UUID) row[0], (Long) row[1]);
+        return rows.stream().map(i -> IncidentView.of(i, counts.getOrDefault(i.getId(), 0L))).toList();
     }
+    @Transactional(readOnly=true)
+    public List<IncidentView> list(){ return list(0, 100); }
     @Transactional(readOnly=true)
     public IncidentDetail detail(UUID id){
         Incident i=require(id);

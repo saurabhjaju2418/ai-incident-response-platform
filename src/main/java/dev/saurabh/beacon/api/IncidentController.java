@@ -16,8 +16,9 @@ public class IncidentController {
     @PostMapping("/alerts") @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(summary="Ingest an alert (webhook). Correlates repeats; externalId makes retries idempotent.")
     public IncidentView ingest(@Valid @RequestBody AlertRequest req, Authentication auth){ return service.ingest(req,actor(auth)); }
-    @GetMapping("/incidents") @Operation(summary="List incidents, newest first")
-    public List<IncidentView> list(){ return service.list(); }
+    @GetMapping("/incidents") @Operation(summary="List incidents, newest first. Optional ?page=0&size=20 (size capped at 100; no params = first 100, same array shape as before)")
+    public List<IncidentView> list(@RequestParam(defaultValue="0") int page,
+                                   @RequestParam(defaultValue="100") int size){ return service.list(page, size); }
     @GetMapping("/incidents/{id}") @Operation(summary="Incident detail with evidence timeline, proposals and audit log")
     public IncidentDetail detail(@PathVariable UUID id){ return service.detail(id); }
     @GetMapping("/incidents/{id}/evidence") @Operation(summary="Evidence timeline only")
