@@ -94,6 +94,30 @@ select option{color:#14202e}
   -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
   box-shadow:var(--glass-shadow)}
+/* Gem theme on glass: backdrop light, glass edges and primary sheen take the
+   gem colours (dark + day), so the pick is visible on every screen. */
+html[data-gem] body::before{
+  background:
+    radial-gradient(58vw 58vw at 12% -8%,color-mix(in srgb,var(--gem-accent) 85%,transparent),transparent 62%),
+    radial-gradient(52vw 52vw at 92% 6%,color-mix(in srgb,var(--gem-accent2) 75%,transparent),transparent 60%),
+    radial-gradient(64vw 64vw at 78% 96%,color-mix(in srgb,var(--gem-accent) 65%,transparent),transparent 64%),
+    radial-gradient(46vw 46vw at 6% 88%,color-mix(in srgb,var(--gem-accent2) 55%,transparent),transparent 60%),
+    linear-gradient(160deg,#101a33 0%,#0a1020 55%,#160f2b 100%);
+}
+html[data-gem][data-theme="day"] body::before{
+  background:
+    radial-gradient(58vw 58vw at 12% -8%,color-mix(in srgb,var(--gem-accent2) 90%,transparent),transparent 62%),
+    radial-gradient(52vw 52vw at 92% 6%,color-mix(in srgb,var(--gem-accent) 55%,transparent),transparent 60%),
+    radial-gradient(64vw 64vw at 78% 96%,color-mix(in srgb,var(--gem-accent2) 70%,transparent),transparent 64%),
+    radial-gradient(46vw 46vw at 6% 88%,color-mix(in srgb,var(--gem-accent) 45%,transparent),transparent 60%),
+    linear-gradient(160deg,#fdf6e3 0%,#e9e2d2 55%,#e6ddf5 100%);
+}
+html[data-gem]{--glass-border:color-mix(in srgb,var(--gem-accent) 45%,rgba(255,255,255,.35))}
+html[data-gem] .incident-card:hover{border-color:var(--gem-accent)!important}
+html[data-gem] .bg-amber-500,html[data-gem] .bg-amber-400{box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(0,0,0,.25),0 10px 26px color-mix(in srgb,var(--gem-accent) 40%,transparent)}
+/* Gem text wins over the amber day/dark rules below (same specificity, later
+   file) — --gem-ink is the contrast-checked colour for both themes. */
+html[data-gem] .text-amber-300,html[data-gem][data-theme="day"] .text-amber-300{color:var(--gem-ink)!important}
 /* Readable muted text on glass in both themes */
 .text-slate-300,.text-slate-400,.text-slate-500,.smap-metrics small,.smap-row-main small{color:var(--glass-muted)!important}
 .text-amber-300{color:#fcd34d!important}

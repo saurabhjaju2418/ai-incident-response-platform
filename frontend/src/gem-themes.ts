@@ -14,7 +14,11 @@ export const GEM_THEMES = [
   { id:'diamond', name:'Diamond', accent:'#64748b', accent2:'#cbd5e1' , on:'#ffffff' },
 ] as const;
 const KEY = 'beacon-gem';
-const VARS = ['--gem-accent','--gem-accent2','--gl-accent','--gem-on'];
+// --gem-ink: gem colour mixed toward the theme text colour, so gem-coloured
+// TEXT stays readable (>=5:1, checked for all 10 gems) on dark AND day glass.
+// Raw accent/accent2 are for fills, borders and glows only — several fail as
+// text on one theme or the other (e.g. accent2 on white is 1.5-2.7:1).
+const VARS = ['--gem-accent','--gem-accent2','--gl-accent','--gem-on','--gem-ink'];
 export function initialGem(): string {
   try { const s = localStorage.getItem(KEY);
     if (s && (s === 'default' || GEM_THEMES.some(g => g.id === s))) return s; } catch { /* ignore */ }
@@ -24,7 +28,7 @@ export function applyGem(id: string): void {
   const root = document.documentElement;
   const gem = GEM_THEMES.find(g => g.id === id);
   for (const v of VARS) {
-    if (gem) root.style.setProperty(v, v==='--gem-on' ? gem.on : v.endsWith('2') ? gem.accent2 : gem.accent);
+    if (gem) root.style.setProperty(v, v==='--gem-on' ? gem.on : v==='--gem-ink' ? `color-mix(in srgb, ${gem.accent} 55%, var(--glass-text))` : v.endsWith('2') ? gem.accent2 : gem.accent);
     else root.style.removeProperty(v);
   }
   if (gem) root.dataset.gem = gem.id; else delete root.dataset.gem;

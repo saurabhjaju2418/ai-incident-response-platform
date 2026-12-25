@@ -40,12 +40,20 @@ html[data-theme="day"] input,html[data-theme="day"] select{background:#fff!impor
 .gl-tile,.gl{--gl-accent:#f59e0b}
 html[data-theme="day"] .gl-tile{color:#17202b}
 
-/* Optional gem accent pack: overrides amber accents when a gem is picked */
+/* Optional gem accent pack: gem visible everywhere (like VaultFind), not
+   only on amber buttons. Fills/borders/glows use raw accent; any gem-coloured
+   text or focus ring uses --gem-ink (contrast-safe on dark and day glass). */
 html[data-gem] .bg-amber-500,html[data-gem] .bg-amber-400{background:var(--gem-accent)!important}
-html[data-gem] .text-amber-300{color:var(--gem-accent2)!important}
+html[data-gem] .text-amber-300{color:var(--gem-ink)!important}
 html[data-gem] .border-amber-500{border-color:var(--gem-accent)!important}
-html[data-gem] button:focus-visible,html[data-gem] input:focus-visible,html[data-gem] select:focus-visible{outline-color:var(--gem-accent2)}
+html[data-gem] button:focus-visible,html[data-gem] input:focus-visible,html[data-gem] select:focus-visible,html[data-gem] summary:focus-visible{outline-color:var(--gem-ink)}
 html[data-gem] .gl-tile,html[data-gem] .gl{--gl-accent:var(--gem-accent)}
+html[data-gem] .stepper li.is-current{border-color:var(--gem-accent);color:var(--gem-ink);outline-color:var(--gem-accent)}
+html[data-gem] .incident-card.is-expanded{box-shadow:0 0 0 1px var(--gem-accent) inset}
+html[data-gem] #beacon-gem{border-color:var(--gem-accent)!important}
+/* Gem swatch next to the picker label: shows the picked gem at a glance.
+   Decorative only (aria-hidden in App); the select carries the name. */
+.gem-swatch{display:inline-block;width:1.1rem;height:1.1rem;border-radius:999px;vertical-align:-.2rem;margin-inline-end:.4rem;border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
 
 /* --- 9 UX tips (CSS-first) ---
    1 pulse-confirm 2 expand-same-element 3 crossfade+blur 4 rubberband
