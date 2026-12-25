@@ -1,0 +1,13 @@
+# Non-secret settings only. Secrets live in secret.example.yaml (template)
+# and are created for real with kubectl — never committed. See the guide.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: beacon-config
+  namespace: beacon
+data:
+  DATABASE_URL: jdbc:postgresql://postgres:5432/beacon
+  DATABASE_USER: beacon
+  CORS_ALLOWED_ORIGINS: http://localhost:3000,http://beacon.local
+  POSTGRES_DB: beacon
+  POSTGRES_USER: beacon

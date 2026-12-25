@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beacon-frontend
+  namespace: beacon
+  labels: { app: beacon-frontend }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: beacon-frontend }
+  template:
+    metadata:
+      labels: { app: beacon-frontend }
+    spec:
+      containers:
+        - name: frontend
+          # Built with VITE_API_BASE_URL pointing at where the BROWSER can
+          # reach the API (for local port-forward: http://localhost:8080).
+          image: beacon-frontend:local
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            httpGet: { path: /, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /, port: 8080 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits: { cpu: "250m", memory: "256Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: beacon-frontend
+  namespace: beacon
+spec:
+  selector: { app: beacon-frontend }
+  ports:
+    - { port: 80, targetPort: 8080 }

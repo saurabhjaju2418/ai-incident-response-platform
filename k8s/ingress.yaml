@@ -1,0 +1,27 @@
+# OPTIONAL. Only works if your cluster has an ingress controller
+# (kind/minikube add-on, or a cloud cluster). Without one, use
+# kubectl port-forward instead — see the guide. Host is a local name;
+# add "127.0.0.1 beacon.local" to your hosts file for local testing.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: beacon
+  namespace: beacon
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: beacon.local
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service: { name: beacon-api, port: { number: 8080 } }
+          - path: /actuator
+            pathType: Prefix
+            backend:
+              service: { name: beacon-api, port: { number: 8080 } }
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: beacon-frontend, port: { number: 80 } }

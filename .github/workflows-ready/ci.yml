@@ -1,0 +1,73 @@
+# Beacon CI — READY TO ACTIVATE, not active yet.
+# Why is this not in .github/workflows/? The Muse GitHub App cannot push
+# workflow files, so this file is parked here on purpose. To switch CI on,
+# copy it in the GitHub web UI (2 minutes, no cost):
+#   1. Open this repo on github.com -> Add file -> Create new file
+#   2. Name it exactly:  .github/workflows/ci.yml
+#   3. Paste the full contents of this file, commit to main.
+#   4. Open the Actions tab and watch the first run.
+# What CI does: backend tests + frontend build + Docker image builds +
+# YAML syntax check. It does NOT deploy anything and does NOT push images
+# anywhere, so it cannot change the live site or spend money.
+# Optional later (needs your explicit approval first): publish images to
+# GHCR (GitHub Container Registry, free for public repos) by adding a
+# docker/login-action + push step with packages: write permission.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests (Java 25)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Run tests and build jar
+        run: mvn -B verify
+
+  frontend:
+    name: Frontend build (Node 22)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  docker:
+    name: Docker images build (no push)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -t beacon-api:ci .
+      - name: Build frontend image
+        run: docker build -t beacon-frontend:ci --build-arg VITE_API_BASE_URL=http://localhost:8080 ./frontend
+      - name: Validate compose + k8s YAML syntax
+        run: |
+          python3 -c "import yaml,glob,sys; [list(yaml.safe_load_all(open(f))) for f in glob.glob('k8s/*.yaml')+['docker-compose.yml','compose.yaml','render.yaml','.github/workflows-ready/ci.yml']]; print('YAML OK')"
+          docker compose -f docker-compose.yml config -q && echo "compose OK"

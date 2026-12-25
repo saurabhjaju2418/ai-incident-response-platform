@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beacon-api
+  namespace: beacon
+  labels: { app: beacon-api }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: beacon-api }
+  template:
+    metadata:
+      labels: { app: beacon-api }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: api
+          # Local kind/minikube: build as beacon-api:local and load it in
+          # (see guide). imagePullPolicy IfNotPresent stops the cluster
+          # trying to download this local-only image from the internet.
+          image: beacon-api:local
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          envFrom:
+            - configMapRef: { name: beacon-config }
+            - secretRef: { name: beacon-secrets }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          # Actuator probes are enabled in application.yml.
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            initialDelaySeconds: 45
+            periodSeconds: 20
+          resources:
+            requests: { cpu: "250m", memory: "512Mi" }
+            limits: { cpu: "1000m", memory: "1Gi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: beacon-api
+  namespace: beacon
+spec:
+  selector: { app: beacon-api }
+  ports:
+    - { port: 8080, targetPort: 8080 }

@@ -1,0 +1,12 @@
+# kubectl apply -k k8s/   (create the real secret first — see guide;
+# secret.example.yaml is intentionally NOT included here)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: beacon
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - postgres.yaml
+  - api.yaml
+  - frontend.yaml
+  # - ingress.yaml   # uncomment only if you have an ingress controller
